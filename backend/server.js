@@ -391,12 +391,11 @@ app.post("/api/admin/login", (req, res) => {
 
     const suppliedPassword = typeof req.body.password === "string" ? req.body.password : "";
     if (!safeStringEqual(suppliedPassword, configuredPassword)) {
-        const nextCount = attempt && attempt.windowStarted > now - ADMIN_LOGIN_LOCK_MS
-            ? attempt.count + 1
-            : 1;
+        const sameWindow = Boolean(attempt && attempt.windowStarted > now - ADMIN_LOGIN_LOCK_MS);
+        const nextCount = sameWindow ? attempt.count + 1 : 1;
         adminLoginAttempts.set(clientKey, {
             count: nextCount,
-            windowStarted: attempt?.windowStarted || now,
+            windowStarted: sameWindow ? attempt.windowStarted : now,
             lockedUntil: nextCount >= ADMIN_LOGIN_MAX_FAILURES
                 ? now + ADMIN_LOGIN_LOCK_MS
                 : 0
