@@ -175,6 +175,7 @@ async function getVerifiedBooking(orderId, paymentId) {
 
     return {
         bookingId: order.receipt,
+        orderId: order.id,
         name: notes.name,
         email: notes.email,
         phone: notes.phone,
