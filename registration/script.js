@@ -37,8 +37,8 @@ const money = value => {
 function updateTotal() {
   const quantity = Number(ticketSelect.value) || 1;
   const subtotalPaise = TICKET_PRICE * quantity * 100;
-  const discountPaise = appliedCoupon === "JAM15"
-    ? Math.round(subtotalPaise * 0.15)
+  const discountPaise = appliedCoupon === "JAM10"
+    ? Math.round(subtotalPaise * 0.10)
     : 0;
   const totalPaise = subtotalPaise - discountPaise;
 
@@ -47,7 +47,7 @@ function updateTotal() {
   discountRow.hidden = discountPaise === 0;
   discountAmountDisplay.textContent = "−" + money(discountPaise / 100);
   totalAmountDisplay.textContent = money(totalPaise / 100);
-  earlyBirdOffer.classList.toggle("early-bird--applied", appliedCoupon === "JAM15");
+  earlyBirdOffer.classList.toggle("early-bird--applied", appliedCoupon === "JAM10");
 }
 
 applyCouponButton.addEventListener("click", () => {
@@ -55,12 +55,12 @@ applyCouponButton.addEventListener("click", () => {
   couponStatus.classList.remove("coupon-status--success", "coupon-status--error");
 
   if (!code) {
-    couponStatus.textContent = "Enter the early-bird code JAM15 to apply your saving.";
+    couponStatus.textContent = "Enter the early-bird code JAM10 to apply your saving.";
     couponStatus.classList.add("coupon-status--error");
     return;
   }
 
-  if (code !== "JAM15") {
+  if (code !== "JAM10") {
     appliedCoupon = "";
     applyCouponButton.textContent = "Apply";
     updateTotal();
@@ -69,10 +69,10 @@ applyCouponButton.addEventListener("click", () => {
     return;
   }
 
-  appliedCoupon = "JAM15";
-  couponCodeInput.value = "JAM15";
+  appliedCoupon = "JAM10";
+  couponCodeInput.value = "JAM10";
   applyCouponButton.textContent = "Applied ✓";
-  couponStatus.textContent = "JAM15 applied. Your 15% early-bird saving will be reserved when you continue to payment, while tickets remain.";
+  couponStatus.textContent = "JAM10 applied. Your 10% early-bird saving will be reserved when you continue to payment, while tickets remain.";
   couponStatus.classList.add("coupon-status--success");
   updateTotal();
 });
@@ -82,7 +82,7 @@ couponCodeInput.addEventListener("input", () => {
     appliedCoupon = "";
     applyCouponButton.textContent = "Apply";
     couponStatus.classList.remove("coupon-status--success");
-    couponStatus.textContent = "Apply JAM15 to see your early-bird price.";
+    couponStatus.textContent = "Apply JAM10 to see your early-bird price.";
     updateTotal();
   }
 });
@@ -102,10 +102,13 @@ function validate() {
   const phone = document.getElementById("phone").value.replace(/\D/g, "").replace(/^91/, "").replace(/^0/, "");
   const emailOK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const phoneOK = /^[6-9]\d{9}$/.test(phone);
+  const partyType = document.getElementById("partyType").value;
+  const partyTypeOK = ["Family", "Friends"].includes(partyType);
   setError("fullName", name.length >= 2 ? "" : "Please enter your full name.");
   setError("email", emailOK ? "" : "Please enter a valid email address.");
   setError("phone", phoneOK ? "" : "Enter a valid 10-digit Indian mobile number.");
-  return name.length >= 2 && emailOK && phoneOK;
+  setError("partyType", partyTypeOK ? "" : "Please select Family or Friends.");
+  return name.length >= 2 && emailOK && phoneOK && partyTypeOK;
 }
 function showError(message) {
   form.hidden = true;
@@ -156,6 +159,7 @@ form.addEventListener("submit", async event => {
     name: document.getElementById("fullName").value.trim(),
     email: document.getElementById("email").value.trim(),
     phone: document.getElementById("phone").value.trim(),
+    partyType: document.getElementById("partyType").value,
     quantity: Number(ticketSelect.value),
     couponCode: appliedCoupon
   };
@@ -170,13 +174,13 @@ form.addEventListener("submit", async event => {
     }
 
     const expectedSubtotalPaise = TICKET_PRICE * lastPayload.quantity * 100;
-    const expectedDiscountPaise = lastPayload.couponCode === "JAM15"
-      ? Math.round(expectedSubtotalPaise * 0.15)
+    const expectedDiscountPaise = lastPayload.couponCode === "JAM10"
+      ? Math.round(expectedSubtotalPaise * 0.10)
       : 0;
     if (Number(order.amount) !== expectedSubtotalPaise - expectedDiscountPaise) {
       throw new Error("The payment amount does not match your ticket and early-bird selection. Please contact the event team.");
     }
-    if (lastPayload.couponCode === "JAM15" && !order.reservationId) {
+    if (lastPayload.couponCode === "JAM10" && !order.reservationId) {
       throw new Error("The early-bird ticket reservation could not be confirmed. Please try again.");
     }
     lastPayload.reservationId = order.reservationId || "";
@@ -210,9 +214,9 @@ form.addEventListener("submit", async event => {
             form.hidden = true;
             errorScreen.hidden = true;
             successScreen.hidden = false;
-            if (lastPayload.couponCode === "JAM15") {
-              const savedPaise = Math.round(TICKET_PRICE * lastPayload.quantity * 100 * 0.15);
-              successSavingsMessage.textContent = "Early bird unlocked! JAM15 saved you " + money(savedPaise / 100) + ".";
+            if (lastPayload.couponCode === "JAM10") {
+              const savedPaise = Math.round(TICKET_PRICE * lastPayload.quantity * 100 * 0.10);
+              successSavingsMessage.textContent = "Early bird unlocked! JAM10 saved you " + money(savedPaise / 100) + ".";
               successSavingsMessage.hidden = false;
             } else {
               successSavingsMessage.hidden = true;
