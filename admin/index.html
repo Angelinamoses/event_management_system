@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Jam Night Admin | Lunara</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+  <div class="page-glow page-glow-a"></div>
+  <div class="page-glow page-glow-b"></div>
+
+  <section class="login-shell" id="loginView">
+    <div class="login-brand"><span class="brand-star">✳</span><span>LUNARA <i>ADMIN</i></span></div>
+    <div class="login-card">
+      <p class="eyebrow">PRIVATE EVENT CONTROL</p>
+      <h1>Welcome back.</h1>
+      <p class="muted">Sign in to view Jam Night bookings and event analytics.</p>
+      <form id="loginForm">
+        <label for="adminPassword">Admin password</label>
+        <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter your admin password" required>
+        <button class="primary-button" id="loginButton" type="submit">Open dashboard <span>↗</span></button>
+        <p class="message" id="loginMessage" role="alert"></p>
+      </form>
+      <p class="login-foot">Lunara's Jam Night · 26 December 2026</p>
+    </div>
+  </section>
+
+  <div class="dashboard-shell" id="dashboardView" hidden>
+    <aside class="sidebar">
+      <div class="side-brand"><span class="brand-star">✳</span><span>LUNARA<span class="side-admin">ADMIN</span></span></div>
+      <div class="side-event">
+        <span class="side-label">CURRENT EVENT</span>
+        <strong>Jam Night</strong>
+        <span>26 Dec 2026 · 6 PM</span>
+      </div>
+      <nav class="side-nav">
+        <a class="active" href="#overview">Overview</a>
+        <a href="#analytics">Analytics</a>
+        <a href="#bookings">Bookings</a>
+      </nav>
+      <div class="side-bottom">
+        <span class="secure-mark">● Secure admin session</span>
+        <button id="logoutButton" class="logout-button" type="button">Sign out ↗</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">LUNARA / EVENT OPERATIONS</p>
+          <h1>Jam Night dashboard</h1>
+          <p class="muted">A live view of paid registrations and early-bird performance.</p>
+        </div>
+        <div class="top-actions">
+          <span class="live-pill"><span></span> EVENT DATA</span>
+          <button class="quiet-button" id="refreshButton" type="button">↻ Refresh</button>
+        </div>
+      </header>
+
+      <div class="alert-message" id="dashboardMessage" role="status"></div>
+
+      <section class="event-strip">
+        <div><span>DATE</span><strong>Saturday, 26 December 2026</strong></div>
+        <div><span>TIME</span><strong>6 PM onwards</strong></div>
+        <div><span>VENUE</span><strong>Exotica, Magunta Layout, Nellore</strong></div>
+        <div><span>TICKET PRICE</span><strong>₹499</strong></div>
+      </section>
+
+      <section class="section-block" id="overview">
+        <div class="section-heading">
+          <div><p class="eyebrow">AT A GLANCE</p><h2>Event overview</h2></div>
+          <span class="updated-text" id="lastUpdated">Not refreshed yet</span>
+        </div>
+        <div class="metric-grid">
+          <article class="metric-card metric-primary"><span>PAID BOOKINGS</span><strong id="paidBookings">—</strong><small>Confirmed registrations</small></article>
+          <article class="metric-card"><span>TICKETS SOLD</span><strong id="ticketsSold">—</strong><small>Paid ticket units</small></article>
+          <article class="metric-card"><span>NET REVENUE</span><strong id="netRevenue">—</strong><small>Amount collected</small></article>
+          <article class="metric-card"><span>EARLY-BIRD LEFT</span><strong id="earlyBirdRemaining">—</strong><small>Of 20 discounted tickets</small></article>
+        </div>
+      </section>
+
+      <section class="section-block" id="analytics">
+        <div class="section-heading"><div><p class="eyebrow">SALES & AUDIENCE</p><h2>Analytics</h2></div></div>
+        <div class="analytics-grid">
+          <article class="panel revenue-panel">
+            <div class="panel-heading"><div><h3>Revenue summary</h3><p class="muted">Paid bookings only</p></div><span class="panel-icon">₹</span></div>
+            <div class="revenue-line"><span>Gross ticket value</span><strong id="grossRevenue">—</strong></div>
+            <div class="revenue-line discount-line"><span>Early-bird discounts</span><strong id="discountGiven">—</strong></div>
+            <div class="revenue-total"><span>Net collected</span><strong id="revenueTotal">—</strong></div>
+            <div class="early-progress-wrap">
+              <div class="progress-heading"><span>JAM10 allocation</span><strong id="earlyBirdProgressText">—</strong></div>
+              <div class="progress-track"><div id="earlyBirdProgress" class="progress-fill"></div></div>
+              <p class="muted" id="earlyBirdSubtext">First 20 ticket units · 10% off</p>
+            </div>
+          </article>
+
+          <article class="panel group-panel">
+            <div class="panel-heading"><div><h3>Family vs Friends</h3><p class="muted">Ticket units by booking group</p></div><span class="panel-icon">♡</span></div>
+            <div class="group-row">
+              <div class="group-label"><span class="dot family-dot"></span><span>Family</span><strong id="familyTickets">0 tickets</strong></div>
+              <div class="progress-track"><div id="familyProgress" class="progress-fill family-fill"></div></div>
+              <small class="muted" id="familyBookings">0 bookings</small>
+            </div>
+            <div class="group-row">
+              <div class="group-label"><span class="dot friends-dot"></span><span>Friends</span><strong id="friendsTickets">0 tickets</strong></div>
+              <div class="progress-track"><div id="friendsProgress" class="progress-fill friends-fill"></div></div>
+              <small class="muted" id="friendsBookings">0 bookings</small>
+            </div>
+            <div class="group-foot"><span>Total categorized tickets</span><strong id="groupTotal">0</strong></div>
+          </article>
+        </div>
+
+        <article class="panel daily-panel">
+          <div class="panel-heading"><div><h3>Ticket sales activity</h3><p class="muted">Paid ticket units by booking date</p></div></div>
+          <div class="daily-chart" id="dailyTicketsChart"><p class="muted empty-note">No paid bookings yet.</p></div>
+        </article>
+      </section>
+
+      <section class="section-block" id="bookings">
+        <div class="section-heading booking-heading">
+          <div><p class="eyebrow">REGISTRATION RECORDS</p><h2>Recent bookings</h2></div>
+          <div class="booking-actions">
+            <input id="bookingSearch" class="search-input" type="search" placeholder="Search name, email or booking ID">
+            <button class="quiet-button" id="exportButton" type="button">↓ Export CSV</button>
+          </div>
+        </div>
+        <div class="panel table-panel">
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>ATTENDEE</th><th>GROUP</th><th>TICKETS</th><th>COUPON</th><th>AMOUNT PAID</th><th>EMAIL</th><th>BOOKED</th></tr></thead>
+              <tbody id="bookingRows"><tr><td colspan="7" class="empty-table">No booking data loaded.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="table-note" id="bookingCountNote">Only paid bookings are shown.</p>
+      </section>
+
+      <footer class="dashboard-footer"><span>✳ Lunara Event Operations</span><span>Admin data is private · Session expires automatically</span></footer>
+    </main>
+  </div>
+
+  <script src="./admin.js"></script>
+</body>
+</html>
