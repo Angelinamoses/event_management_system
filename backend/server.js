@@ -13,8 +13,10 @@ const EVENT_NAME = "Lunara's Jam Night";
 const EVENT_DATE = "2026-12-26";
 const EVENT_TIME = "6 PM onwards";
 const EVENT_VENUE = "Exotica, Magunta Layout, Nellore";
-const EARLY_BIRD_CODE = "JAM15";
-const EARLY_BIRD_LIMIT = 15;
+const EARLY_BIRD_CODE = "JAM10";
+const EARLY_BIRD_LIMIT = 20;
+const EARLY_BIRD_RATE = 0.10;
+const ADMIN_SESSION_TTL_MS = 6 * 60 * 60 * 1000;
 
 // Required environment variables
 const requiredEnv = [
@@ -56,7 +58,7 @@ app.use(cors({
         "http://localhost:5500"
     ],
     methods: ["GET", "POST"],
-    allowedHeaders: ["Content-Type"]
+    allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
 // Razorpay
@@ -154,7 +156,7 @@ async function getVerifiedBooking(orderId, paymentId) {
 
     const subtotalPaise = TICKET_PRICE * quantity * 100;
     const discountPaise = couponCode === EARLY_BIRD_CODE
-        ? Math.round(subtotalPaise * 0.15)
+        ? Math.round(subtotalPaise * EARLY_BIRD_RATE)
         : 0;
     const expectedAmountPaise = subtotalPaise - discountPaise;
 
@@ -164,6 +166,7 @@ async function getVerifiedBooking(orderId, paymentId) {
         !notes.email ||
         !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(notes.email) ||
         !/^\\d{10}$/.test(notes.phone || "") ||
+        !["Family", "Friends"].includes(String(notes.partyType || "")) ||
         !Number.isInteger(quantity) ||
         quantity < 1 ||
         quantity > 5 ||
@@ -179,6 +182,7 @@ async function getVerifiedBooking(orderId, paymentId) {
         name: notes.name,
         email: notes.email,
         phone: notes.phone,
+        partyType: notes.partyType,
         quantity,
         couponCode,
         reservationId,
@@ -303,6 +307,105 @@ app.post(
 // Parse normal API JSON after the webhook route.
 app.use(express.json({ limit: "100kb" }));
 
+
+// ---------------- ADMIN AUTHENTICATION ----------------
+// The static admin page is public, but all analytics data requires a signed server session.
+function safeStringEqual(left, right) {
+    const a = Buffer.from(String(left || ""));
+    const b = Buffer.from(String(right || ""));
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function createAdminSession() {
+    const payload = Buffer.from(JSON.stringify({
+        role: "admin",
+        expiresAt: Date.now() + ADMIN_SESSION_TTL_MS
+    })).toString("base64url");
+    const signature = crypto
+        .createHmac("sha256", process.env.ADMIN_SESSION_SECRET)
+        .update(payload)
+        .digest("base64url");
+    return payload + "." + signature;
+}
+
+function isValidAdminSession(token) {
+    if (!process.env.ADMIN_SESSION_SECRET || typeof token !== "string") return false;
+    const parts = token.split(".");
+    if (parts.length !== 2) return false;
+
+    const expected = crypto
+        .createHmac("sha256", process.env.ADMIN_SESSION_SECRET)
+        .update(parts[0])
+        .digest();
+    const received = Buffer.from(parts[1], "base64url");
+
+    if (received.length !== expected.length || !crypto.timingSafeEqual(received, expected)) {
+        return false;
+    }
+
+    try {
+        const payload = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8"));
+        return payload.role === "admin" && Number(payload.expiresAt) > Date.now();
+    } catch {
+        return false;
+    }
+}
+
+function requireAdmin(req, res, next) {
+    const authorization = req.get("authorization") || "";
+    const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+
+    if (!isValidAdminSession(token)) {
+        return res.status(401).json({
+            success: false,
+            message: "Admin session expired. Please sign in again."
+        });
+    }
+    next();
+}
+
+app.post("/api/admin/login", (req, res) => {
+    const configuredPassword = process.env.ADMIN_DASHBOARD_PASSWORD;
+    const configuredSecret = process.env.ADMIN_SESSION_SECRET;
+
+    if (!configuredPassword || !configuredSecret || configuredSecret.length < 32) {
+        return res.status(503).json({
+            success: false,
+            message: "Admin access has not been configured on the server."
+        });
+    }
+
+    const suppliedPassword = typeof req.body.password === "string" ? req.body.password : "";
+    if (!safeStringEqual(suppliedPassword, configuredPassword)) {
+        return res.status(401).json({
+            success: false,
+            message: "Incorrect admin password."
+        });
+    }
+
+    return res.json({
+        success: true,
+        token: createAdminSession(),
+        expiresIn: ADMIN_SESSION_TTL_MS
+    });
+});
+
+app.get("/api/admin/analytics", requireAdmin, async (req, res) => {
+    try {
+        const result = await appsScriptRequest({ action: "getAdminAnalytics" });
+        if (!result.success || !result.data) {
+            throw new Error(result.message || "Analytics data unavailable.");
+        }
+        return res.json(result.data);
+    } catch (error) {
+        console.error("[ADMIN] Analytics request failed:", error.message);
+        return res.status(502).json({
+            success: false,
+            message: "Unable to load Jam Night analytics."
+        });
+    }
+});
+
 // Health check
 app.get("/", (req, res) => {
     res.send("Lunara Jam Night payment backend is running.");
@@ -313,7 +416,7 @@ app.post("/api/create-order", async (req, res) => {
     let reservationId = "";
 
     try {
-        const { name, email, phone, quantity } = req.body;
+        const { name, email, phone, quantity, partyType } = req.body;
         const requestedCoupon = typeof req.body.couponCode === "string"
             ? req.body.couponCode.trim().toUpperCase()
             : "";
@@ -329,6 +432,7 @@ app.post("/api/create-order", async (req, res) => {
             !cleanName ||
             !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail) ||
             !/^[6-9]\\d{9}$/.test(cleanPhone) ||
+            !["Family", "Friends"].includes(String(partyType || "")) ||
             !Number.isInteger(cleanQuantity) ||
             cleanQuantity < 1 ||
             cleanQuantity > 5
@@ -348,11 +452,11 @@ app.post("/api/create-order", async (req, res) => {
 
         const subtotalPaise = TICKET_PRICE * cleanQuantity * 100;
         const discountPaise = requestedCoupon === EARLY_BIRD_CODE
-            ? Math.round(subtotalPaise * 0.15)
+            ? Math.round(subtotalPaise * EARLY_BIRD_RATE)
             : 0;
         const finalAmountPaise = subtotalPaise - discountPaise;
 
-        // Reserve from the first 15 ticket quota before issuing a discounted order.
+        // Reserve from the first 20 ticket quota before issuing a discounted order.
         if (requestedCoupon === EARLY_BIRD_CODE) {
             const reservation = await appsScriptRequest({
                 action: "reserveEarlyBird",
@@ -364,7 +468,7 @@ app.post("/api/create-order", async (req, res) => {
                 return res.status(409).json({
                     success: false,
                     message: reservation.message ||
-                        "The first 15 early-bird tickets have been claimed. You can still book at the regular price.",
+                        "The first 20 early-bird tickets have been claimed. You can still book at the regular price.",
                     earlyBirdRemaining: Number(reservation.remaining || 0)
                 });
             }
@@ -387,6 +491,7 @@ app.post("/api/create-order", async (req, res) => {
                 name: cleanName,
                 email: cleanEmail,
                 phone: cleanPhone,
+                partyType: String(partyType),
                 quantity: String(cleanQuantity),
                 couponCode: requestedCoupon,
                 reservationId,
