@@ -150,3 +150,7 @@ body{font-size:17px}
 @media(max-width:390px){.coupon-controls{grid-template-columns:1fr}.coupon-controls button{min-height:44px}.early-bird-price{margin-left:0}}
 
 .early-bird--applied{border-color:rgba(77,222,190,.65);box-shadow:0 0 0 3px rgba(77,222,190,.08),inset 0 1px rgba(255,255,255,.05)}
+
+/* Jam Night group classification field */
+.field--error select{border-color:#ff779d!important}
+.early-bird--applied{border-color:rgba(77,222,190,.65);box-shadow:0 0 0 3px rgba(77,222,190,.08),inset 0 1px rgba(255,255,255,.05)}
