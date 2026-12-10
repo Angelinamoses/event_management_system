@@ -9,7 +9,12 @@ const app = express();
 
 const PORT = process.env.PORT || 3000;
 const TICKET_PRICE = 499;
-const EVENT_NAME = "Snow Fall Session";
+const EVENT_NAME = "Lunara's Jam Night";
+const EVENT_DATE = "2026-12-26";
+const EVENT_TIME = "6 PM onwards";
+const EVENT_VENUE = "Exotica, Magunta Layout, Nellore";
+const EARLY_BIRD_CODE = "JAM15";
+const EARLY_BIRD_LIMIT = 15;
 
 // Required environment variables
 const requiredEnv = [
@@ -78,6 +83,33 @@ function verifyHexSignature(receivedSignature, expectedSignature) {
     );
 }
 
+// Call the trusted Google Apps Script endpoint.
+async function appsScriptRequest(payload) {
+    const response = await fetch(process.env.APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+            ...payload,
+            apiToken: process.env.APPS_SCRIPT_TOKEN
+        })
+    });
+
+    const responseText = await response.text();
+    let result;
+
+    try {
+        result = JSON.parse(responseText);
+    } catch {
+        throw new Error(`Apps Script returned an invalid response (HTTP ${response.status}).`);
+    }
+
+    if (!response.ok) {
+        throw new Error(result.message || `Apps Script HTTP ${response.status}`);
+    }
+
+    return result;
+}
+
 // Fetch and validate a captured Razorpay payment.
 // This function is shared by Checkout and the webhook.
 async function getVerifiedBooking(orderId, paymentId) {
@@ -104,92 +136,70 @@ async function getVerifiedBooking(orderId, paymentId) {
     }
 
     const notes = order.notes || {};
-
-    // Ignore payments that do not belong to this event.
-    if (notes.event !== EVENT_NAME) {
-        return null;
-    }
+    if (notes.event !== EVENT_NAME) return null;
 
     const quantity = Number(notes.quantity);
     const couponCode = String(notes.couponCode || "").trim().toUpperCase();
+    const reservationId = String(notes.reservationId || "");
 
-    if (
-        couponCode &&
-        !(couponCode === "SNOW15" && quantity === 5)
-    ) {
-        throw new Error("Coupon eligibility could not be validated.");
+    if (couponCode && couponCode !== EARLY_BIRD_CODE) {
+        throw new Error("Invalid early-bird coupon.");
+    }
+    if (couponCode === EARLY_BIRD_CODE && !reservationId) {
+        throw new Error("Early-bird reservation reference is missing.");
+    }
+    if (!couponCode && reservationId) {
+        throw new Error("Unexpected early-bird reservation reference.");
     }
 
     const subtotalPaise = TICKET_PRICE * quantity * 100;
-    const discountPaise = couponCode === "SNOW15"
+    const discountPaise = couponCode === EARLY_BIRD_CODE
         ? Math.round(subtotalPaise * 0.15)
         : 0;
     const expectedAmountPaise = subtotalPaise - discountPaise;
 
-    const booking = {
+    if (
+        !order.receipt ||
+        !notes.name ||
+        !notes.email ||
+        !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(notes.email) ||
+        !/^\\d{10}$/.test(notes.phone || "") ||
+        !Number.isInteger(quantity) ||
+        quantity < 1 ||
+        quantity > 5 ||
+        order.amount !== expectedAmountPaise ||
+        order.currency !== "INR"
+    ) {
+        throw new Error("Registration details or early-bird pricing could not be validated.");
+    }
+
+    return {
         bookingId: order.receipt,
         name: notes.name,
         email: notes.email,
         phone: notes.phone,
         quantity,
         couponCode,
+        reservationId,
         subtotal: subtotalPaise / 100,
         discountAmount: discountPaise / 100,
         amount: order.amount / 100,
         paymentId: payment.id,
         paymentStatus: "PAID"
     };
-
-    if (
-        !booking.bookingId ||
-        !booking.name ||
-        !booking.email ||
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(booking.email) ||
-        !/^\d{10}$/.test(booking.phone || "") ||
-        !Number.isInteger(quantity) ||
-        quantity < 1 ||
-        quantity > 10 ||
-        order.amount !== expectedAmountPaise ||
-        order.currency !== "INR"
-    ) {
-        throw new Error("Registration details could not be validated.");
-    }
-
-    return booking;
 }
 
 // Record booking in Google Sheets through Apps Script
 async function recordBookingInSheet(booking) {
     console.log("[SHEETS] Sending booking:", booking.bookingId);
 
-    const response = await fetch(process.env.APPS_SCRIPT_URL, {
-        method: "POST",
-        headers: {
-            "Content-Type": "text/plain;charset=utf-8"
-        },
-        body: JSON.stringify({
-            action: "recordBooking",
-            apiToken: process.env.APPS_SCRIPT_TOKEN,
-            booking
-        })
+    const result = await appsScriptRequest({
+        action: "recordBooking",
+        booking
     });
 
-    const responseText = await response.text();
-
-    let result;
-
-    try {
-        result = JSON.parse(responseText);
-    } catch {
-        throw new Error(
-            `Apps Script returned an invalid response. HTTP ${response.status}`
-        );
-    }
-
-    if (!response.ok || result.success !== true) {
-        throw new Error(
-            `Apps Script rejected booking: ${result.message || response.status}`
-        );
+    if (result.success !== true) {
+        throw new Error(`Apps Script rejected booking: ${result.message || "unknown error"}`);
     }
 
     console.log("[SHEETS] Booking recorded:", booking.bookingId);
@@ -299,6 +309,8 @@ app.get("/", (req, res) => {
 
 // CREATE ORDER
 app.post("/api/create-order", async (req, res) => {
+    let reservationId = "";
+
     try {
         const { name, email, phone, quantity } = req.body;
         const requestedCoupon = typeof req.body.couponCode === "string"
@@ -306,21 +318,19 @@ app.post("/api/create-order", async (req, res) => {
             : "";
 
         const cleanName = typeof name === "string" ? name.trim() : "";
-        const cleanEmail = typeof email === "string"
-            ? email.trim().toLowerCase()
-            : "";
-        const cleanPhone = String(phone || "").replace(/\D/g, "")
-            .replace(/^91(?=\d{10}$)/, "")
-            .replace(/^0(?=\d{10}$)/, "");
+        const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+        const cleanPhone = String(phone || "").replace(/\\D/g, "")
+            .replace(/^91(?=\\d{10}$)/, "")
+            .replace(/^0(?=\\d{10}$)/, "");
         const cleanQuantity = Number(quantity);
 
         if (
             !cleanName ||
-            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) ||
-            !/^\d{10}$/.test(cleanPhone) ||
+            !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail) ||
+            !/^[6-9]\\d{9}$/.test(cleanPhone) ||
             !Number.isInteger(cleanQuantity) ||
             cleanQuantity < 1 ||
-            cleanQuantity > 10
+            cleanQuantity > 5
         ) {
             return res.status(400).json({
                 success: false,
@@ -328,41 +338,78 @@ app.post("/api/create-order", async (req, res) => {
             });
         }
 
-        if (requestedCoupon && !(requestedCoupon === "SNOW15" && cleanQuantity === 5)) {
+        if (requestedCoupon && requestedCoupon !== EARLY_BIRD_CODE) {
             return res.status(400).json({
                 success: false,
-                message: requestedCoupon === "SNOW15"
-                    ? "SNOW15 is valid when booking exactly 5 tickets."
-                    : "That coupon code is not valid."
+                message: "That early-bird code is not valid."
             });
         }
 
         const subtotalPaise = TICKET_PRICE * cleanQuantity * 100;
-        const discountPaise = requestedCoupon === "SNOW15"
+        const discountPaise = requestedCoupon === EARLY_BIRD_CODE
             ? Math.round(subtotalPaise * 0.15)
             : 0;
         const finalAmountPaise = subtotalPaise - discountPaise;
 
+        // Reserve from the first 15 ticket quota before issuing a discounted order.
+        if (requestedCoupon === EARLY_BIRD_CODE) {
+            const reservation = await appsScriptRequest({
+                action: "reserveEarlyBird",
+                quantity: cleanQuantity,
+                couponCode: EARLY_BIRD_CODE
+            });
+
+            if (!reservation.success) {
+                return res.status(409).json({
+                    success: false,
+                    message: reservation.message ||
+                        "The first 15 early-bird tickets have been claimed. You can still book at the regular price.",
+                    earlyBirdRemaining: Number(reservation.remaining || 0)
+                });
+            }
+
+            reservationId = reservation.reservationId;
+            if (!reservationId) {
+                throw new Error("Early-bird reservation could not be created.");
+            }
+        }
+
         const order = await razorpay.orders.create({
             amount: finalAmountPaise,
             currency: "INR",
-            receipt: `snowfall_${Date.now()}`,
+            receipt: `jamnight_${Date.now()}`,
             notes: {
                 event: EVENT_NAME,
-                eventDate: "2026-11-28",
+                eventDate: EVENT_DATE,
+                eventTime: EVENT_TIME,
+                eventVenue: EVENT_VENUE,
                 name: cleanName,
                 email: cleanEmail,
                 phone: cleanPhone,
                 quantity: String(cleanQuantity),
                 couponCode: requestedCoupon,
+                reservationId,
                 subtotal: (subtotalPaise / 100).toFixed(2),
                 discountAmount: (discountPaise / 100).toFixed(2)
             }
         });
 
+        if (reservationId) {
+            const attached = await appsScriptRequest({
+                action: "attachEarlyBirdOrder",
+                reservationId,
+                orderId: order.id
+            });
+
+            if (!attached.success) {
+                throw new Error("Could not link the early-bird reservation to the payment order.");
+            }
+        }
+
         console.log("[ORDER] Created:", order.id, {
             quantity: cleanQuantity,
             couponCode: requestedCoupon || "NONE",
+            earlyBirdReservation: Boolean(reservationId),
             amountPaise: order.amount
         });
 
@@ -373,16 +420,58 @@ app.post("/api/create-order", async (req, res) => {
             amount: order.amount,
             currency: order.currency,
             couponCode: requestedCoupon,
+            reservationId,
             subtotal: subtotalPaise / 100,
             discountAmount: discountPaise / 100
         });
 
     } catch (error) {
+        if (reservationId) {
+            try {
+                await appsScriptRequest({
+                    action: "releaseEarlyBird",
+                    reservationId
+                });
+            } catch (releaseError) {
+                console.error("[EARLY BIRD] Reservation release after order error failed:", releaseError.message);
+            }
+        }
+
         console.error("[ORDER] Creation failed:", error.message);
 
         return res.status(500).json({
             success: false,
-            message: "Unable to create payment order."
+            message: "Unable to create payment order. Please try again."
+        });
+    }
+});
+
+// Release an early-bird hold when the customer closes Checkout without completing payment.
+app.post("/api/release-early-bird", async (req, res) => {
+    try {
+        const reservationId = String(req.body.reservationId || "");
+
+        if (!reservationId) {
+            return res.status(400).json({
+                success: false,
+                message: "Reservation reference is required."
+            });
+        }
+
+        const result = await appsScriptRequest({
+            action: "releaseEarlyBird",
+            reservationId
+        });
+
+        return res.json({
+            success: result.success === true,
+            message: result.message || "Reservation release processed."
+        });
+    } catch (error) {
+        console.error("[EARLY BIRD] Release failed:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to release early-bird reservation."
         });
     }
 });
