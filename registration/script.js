@@ -192,17 +192,10 @@ form.addEventListener("submit", async event => {
       theme: { color: "#13d9f3" },
       modal: {
         ondismiss: () => {
-          if (lastPayload?.reservationId) {
-            postJSON("/api/release-early-bird", {
-              reservationId: lastPayload.reservationId
-            }).catch(() => {
-              // The server-side reservation expires automatically after its hold period.
-            });
-          }
           if (payButton.disabled) {
             payButton.disabled = false;
             payButtonText.textContent = "Continue to payment";
-            statusEl.textContent = "Checkout closed. No booking has been confirmed.";
+            statusEl.textContent = "Checkout closed. Any early-bird hold will release automatically after 20 minutes.";
           }
         }
       },
