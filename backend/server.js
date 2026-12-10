@@ -305,7 +305,7 @@ app.use(express.json({ limit: "100kb" }));
 
 // Health check
 app.get("/", (req, res) => {
-    res.send("Lunara Snow Fall payment backend is running.");
+    res.send("Lunara Jam Night payment backend is running.");
 });
 
 // CREATE ORDER
