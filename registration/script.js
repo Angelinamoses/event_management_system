@@ -1,4 +1,4 @@
-/* Snow Fall Session — Razorpay checkout client.
+/* Lunara's Jam Night — Razorpay checkout client.
    IMPORTANT: The backend must create orders and verify signatures.
    Never place RAZORPAY_KEY_SECRET in this file. */
 const TICKET_PRICE = 499;
@@ -11,7 +11,7 @@ const subtotalDisplay = document.getElementById("subtotalDisplay");
 const totalAmountDisplay = document.getElementById("totalAmountDisplay");
 const discountRow = document.getElementById("discountRow");
 const discountAmountDisplay = document.getElementById("discountAmountDisplay");
-const crewDeal = document.getElementById("crewDeal");
+const earlyBirdOffer = document.getElementById("earlyBirdOffer");
 const couponCodeInput = document.getElementById("couponCode");
 const applyCouponButton = document.getElementById("applyCouponButton");
 const couponStatus = document.getElementById("couponStatus");
@@ -36,17 +36,8 @@ const money = value => {
 
 function updateTotal() {
   const quantity = Number(ticketSelect.value) || 1;
-
-  if (appliedCoupon && quantity !== 5) {
-    appliedCoupon = "";
-    applyCouponButton.textContent = "Apply";
-    couponStatus.textContent = "SNOW15 applies to exactly 5 tickets. Select 5 tickets and apply the code again.";
-    couponStatus.classList.remove("coupon-status--success");
-    couponStatus.classList.add("coupon-status--error");
-  }
-
   const subtotalPaise = TICKET_PRICE * quantity * 100;
-  const discountPaise = appliedCoupon === "SNOW15" && quantity === 5
+  const discountPaise = appliedCoupon === "JAM15"
     ? Math.round(subtotalPaise * 0.15)
     : 0;
   const totalPaise = subtotalPaise - discountPaise;
@@ -56,51 +47,32 @@ function updateTotal() {
   discountRow.hidden = discountPaise === 0;
   discountAmountDisplay.textContent = "−" + money(discountPaise / 100);
   totalAmountDisplay.textContent = money(totalPaise / 100);
-  crewDeal.classList.toggle("crew-deal--eligible", quantity === 5);
-
-  if (!appliedCoupon) {
-    couponStatus.classList.remove("coupon-status--success", "coupon-status--error");
-    couponStatus.textContent = quantity === 5
-      ? "Your 5-ticket booking qualifies. Enter SNOW15 to save 15%."
-      : "Book exactly 5 tickets to unlock 15% off with SNOW15.";
-  }
+  earlyBirdOffer.classList.toggle("early-bird--applied", appliedCoupon === "JAM15");
 }
 
 applyCouponButton.addEventListener("click", () => {
   const code = couponCodeInput.value.trim().toUpperCase();
-  const quantity = Number(ticketSelect.value);
-
   couponStatus.classList.remove("coupon-status--success", "coupon-status--error");
 
   if (!code) {
-    couponStatus.textContent = "Enter SNOW15 to apply your group offer.";
+    couponStatus.textContent = "Enter the early-bird code JAM15 to apply your saving.";
     couponStatus.classList.add("coupon-status--error");
     return;
   }
 
-  if (code !== "SNOW15") {
+  if (code !== "JAM15") {
     appliedCoupon = "";
     applyCouponButton.textContent = "Apply";
     updateTotal();
-    couponStatus.textContent = "That code doesn't look right. Please check it and try again.";
+    couponStatus.textContent = "That code doesn't look right. Check the banner and try again.";
     couponStatus.classList.add("coupon-status--error");
     return;
   }
 
-  if (quantity !== 5) {
-    appliedCoupon = "";
-    applyCouponButton.textContent = "Apply";
-    couponStatus.textContent = "SNOW15 is an exclusive offer for exactly 5 tickets.";
-    couponStatus.classList.add("coupon-status--error");
-    updateTotal();
-    return;
-  }
-
-  appliedCoupon = "SNOW15";
-  couponCodeInput.value = "SNOW15";
+  appliedCoupon = "JAM15";
+  couponCodeInput.value = "JAM15";
   applyCouponButton.textContent = "Applied ✓";
-  const discountPaise = Math.round(TICKET_PRICE * quantity * 100 * 0.15);
-  couponStatus.textContent = "SNOW15 applied. You save " + money(discountPaise / 100) + " on your crew booking.";
+  couponStatus.textContent = "JAM15 applied. Your 15% early-bird saving will be reserved when you continue to payment, while tickets remain.";
   couponStatus.classList.add("coupon-status--success");
   updateTotal();
 });
@@ -109,6 +81,8 @@ couponCodeInput.addEventListener("input", () => {
   if (appliedCoupon && couponCodeInput.value.trim().toUpperCase() !== appliedCoupon) {
     appliedCoupon = "";
     applyCouponButton.textContent = "Apply";
+    couponStatus.classList.remove("coupon-status--success");
+    couponStatus.textContent = "Apply JAM15 to see your early-bird price.";
     updateTotal();
   }
 });
@@ -177,8 +151,8 @@ form.addEventListener("submit", async event => {
   }
 
   lastPayload = {
-    event: "Snow Fall Session",
-    eventDate: "2026-11-28",
+    event: "Lunara's Jam Night",
+    eventDate: "2026-12-26",
     name: document.getElementById("fullName").value.trim(),
     email: document.getElementById("email").value.trim(),
     phone: document.getElementById("phone").value.trim(),
@@ -196,24 +170,35 @@ form.addEventListener("submit", async event => {
     }
 
     const expectedSubtotalPaise = TICKET_PRICE * lastPayload.quantity * 100;
-    const expectedDiscountPaise = lastPayload.couponCode === "SNOW15"
+    const expectedDiscountPaise = lastPayload.couponCode === "JAM15"
       ? Math.round(expectedSubtotalPaise * 0.15)
       : 0;
     if (Number(order.amount) !== expectedSubtotalPaise - expectedDiscountPaise) {
-      throw new Error("The payment amount does not match your ticket and coupon selection. Please contact the event team.");
+      throw new Error("The payment amount does not match your ticket and early-bird selection. Please contact the event team.");
     }
+    if (lastPayload.couponCode === "JAM15" && !order.reservationId) {
+      throw new Error("The early-bird ticket reservation could not be confirmed. Please try again.");
+    }
+    lastPayload.reservationId = order.reservationId || "";
 
     const checkout = new Razorpay({
       key: order.keyId,
       amount: order.amount,
       currency: order.currency,
       name: "Lunara",
-      description: "Snow Fall Session · 28 November 2026",
+      description: "Lunara's Jam Night · 26 December 2026",
       order_id: order.orderId,
       prefill: { name: lastPayload.name, email: lastPayload.email, contact: lastPayload.phone },
       theme: { color: "#13d9f3" },
       modal: {
         ondismiss: () => {
+          if (lastPayload?.reservationId) {
+            postJSON("/api/release-early-bird", {
+              reservationId: lastPayload.reservationId
+            }).catch(() => {
+              // The server-side reservation expires automatically after its hold period.
+            });
+          }
           if (payButton.disabled) {
             payButton.disabled = false;
             payButtonText.textContent = "Continue to payment";
@@ -232,9 +217,9 @@ form.addEventListener("submit", async event => {
             form.hidden = true;
             errorScreen.hidden = true;
             successScreen.hidden = false;
-            if (lastPayload.couponCode === "SNOW15") {
-              const savedPaise = Math.round(TICKET_PRICE * 5 * 100 * 0.15);
-              successSavingsMessage.textContent = "Crew deal unlocked! SNOW15 saved you " + money(savedPaise / 100) + ".";
+            if (lastPayload.couponCode === "JAM15") {
+              const savedPaise = Math.round(TICKET_PRICE * lastPayload.quantity * 100 * 0.15);
+              successSavingsMessage.textContent = "Early bird unlocked! JAM15 saved you " + money(savedPaise / 100) + ".";
               successSavingsMessage.hidden = false;
             } else {
               successSavingsMessage.hidden = true;
