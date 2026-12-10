@@ -118,3 +118,33 @@ body{font-size:17px}
 .success-promo{max-width:390px;margin:0 auto 20px!important;padding:12px 15px;border:1px solid rgba(85,215,176,.28);border-radius:12px;background:rgba(85,215,176,.08);color:#83e7c0!important;font-size:.82rem!important}
 .success-promo[hidden]{display:none}
 @media(max-width:390px){.coupon-controls{grid-template-columns:1fr}.coupon-controls button{min-height:44px}}
+
+
+/* Lunara's Jam Night early-bird offer */
+.early-bird-offer{margin:19px 0 20px;padding:19px;border:1px solid rgba(118,194,242,.32);border-radius:17px;background:linear-gradient(118deg,rgba(115,85,193,.19),rgba(14,173,197,.13));box-shadow:inset 0 1px rgba(255,255,255,.04);position:relative;overflow:hidden}
+.early-bird-offer:after{content:"";position:absolute;width:130px;height:130px;right:-55px;top:-65px;border-radius:50%;background:rgba(19,217,243,.10);filter:blur(18px);pointer-events:none}
+.early-bird-top{display:flex;justify-content:space-between;align-items:center;gap:12px;position:relative;z-index:1}
+.early-bird-kicker{font-size:.67rem;font-weight:800;letter-spacing:.12em;color:#c5d5f4}
+.early-bird-badge{padding:5px 10px;border-radius:999px;border:1px solid rgba(89,222,204,.36);background:rgba(74,211,186,.12);color:#8be8ce;font-size:.68rem;font-weight:900;letter-spacing:.08em;white-space:nowrap}
+.early-bird-offer h4{position:relative;z-index:1;margin:12px 0 5px;font-family:var(--display);font-size:1.1rem;line-height:1.35;color:#f2f5ff}
+.early-bird-offer>p:not(.coupon-status){position:relative;z-index:1;margin:0 0 14px;color:#b9c5dd;font-size:.8rem;line-height:1.65}
+.early-bird-code-row{position:relative;z-index:1;display:flex;align-items:center;flex-wrap:wrap;gap:9px 14px;margin:13px 0 14px;padding:12px 14px;border:1px dashed rgba(166,191,239,.33);border-radius:12px;background:rgba(5,12,28,.38)}
+.early-bird-code-label{font-size:.58rem;letter-spacing:.11em;color:#91a4c5;font-weight:800}
+.early-bird-code-row strong{font-family:var(--display);font-size:1.12rem;letter-spacing:.15em;color:#d9d2ff}
+.early-bird-price{margin-left:auto;font-size:.72rem;font-weight:800;color:#87ead0}
+.coupon-controls{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
+.coupon-controls input{min-width:0;width:100%;padding:12px 13px;border:1px solid rgba(145,167,222,.25);border-radius:10px;background:rgba(5,12,28,.72);color:#f4f6ff;outline:none;font-size:.88rem;text-transform:uppercase}
+.coupon-controls input::placeholder{color:#7785a3;text-transform:none}
+.coupon-controls input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(19,217,243,.09)}
+.coupon-controls button{padding:0 17px;border:1px solid rgba(90,202,233,.35);border-radius:10px;background:linear-gradient(110deg,rgba(155,121,255,.2),rgba(19,217,243,.18));color:#eaf9ff;font-size:.82rem;font-weight:800;cursor:pointer;transition:background .2s,transform .2s}
+.coupon-controls button:hover{background:linear-gradient(110deg,rgba(155,121,255,.32),rgba(19,217,243,.28));transform:translateY(-1px)}
+.coupon-status{position:relative;z-index:1;margin-top:9px;color:#9aa9c5;font-size:.72rem;line-height:1.5}
+.coupon-status--success{color:#77e5bd}
+.coupon-status--error{color:#ff9ab2}
+.discount-row{color:#78e1b7!important}
+.discount-row strong{color:#78e1b7!important}
+.discount-row[hidden]{display:none}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.success-promo{max-width:390px;margin:0 auto 20px!important;padding:12px 15px;border:1px solid rgba(85,215,176,.28);border-radius:12px;background:rgba(85,215,176,.08);color:#83e7c0!important;font-size:.82rem!important}
+.success-promo[hidden]{display:none}
+@media(max-width:390px){.coupon-controls{grid-template-columns:1fr}.coupon-controls button{min-height:44px}.early-bird-price{margin-left:0}}
