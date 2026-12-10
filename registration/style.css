@@ -148,3 +148,5 @@ body{font-size:17px}
 .success-promo{max-width:390px;margin:0 auto 20px!important;padding:12px 15px;border:1px solid rgba(85,215,176,.28);border-radius:12px;background:rgba(85,215,176,.08);color:#83e7c0!important;font-size:.82rem!important}
 .success-promo[hidden]{display:none}
 @media(max-width:390px){.coupon-controls{grid-template-columns:1fr}.coupon-controls button{min-height:44px}.early-bird-price{margin-left:0}}
+
+.early-bird--applied{border-color:rgba(77,222,190,.65);box-shadow:0 0 0 3px rgba(77,222,190,.08),inset 0 1px rgba(255,255,255,.05)}
