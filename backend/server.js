@@ -17,6 +17,9 @@ const EARLY_BIRD_CODE = "JAM10";
 const EARLY_BIRD_LIMIT = 20;
 const EARLY_BIRD_RATE = 0.10;
 const ADMIN_SESSION_TTL_MS = 6 * 60 * 60 * 1000;
+const ADMIN_LOGIN_MAX_FAILURES = 8;
+const ADMIN_LOGIN_LOCK_MS = 15 * 60 * 1000;
+const adminLoginAttempts = new Map();
 
 // Required environment variables
 const requiredEnv = [
@@ -164,8 +167,8 @@ async function getVerifiedBooking(orderId, paymentId) {
         !order.receipt ||
         !notes.name ||
         !notes.email ||
-        !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(notes.email) ||
-        !/^\\d{10}$/.test(notes.phone || "") ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(notes.email) ||
+        !/^\d{10}$/.test(notes.phone || "") ||
         !["Family", "Friends"].includes(String(notes.partyType || "")) ||
         !Number.isInteger(quantity) ||
         quantity < 1 ||
@@ -375,14 +378,40 @@ app.post("/api/admin/login", (req, res) => {
         });
     }
 
-    const suppliedPassword = typeof req.body.password === "string" ? req.body.password : "";
-    if (!safeStringEqual(suppliedPassword, configuredPassword)) {
-        return res.status(401).json({
+    const clientKey = req.ip || req.socket?.remoteAddress || "unknown";
+    const now = Date.now();
+    const attempt = adminLoginAttempts.get(clientKey);
+
+    if (attempt?.lockedUntil && attempt.lockedUntil > now) {
+        return res.status(429).json({
             success: false,
-            message: "Incorrect admin password."
+            message: "Too many unsuccessful attempts. Try again in 15 minutes."
         });
     }
 
+    const suppliedPassword = typeof req.body.password === "string" ? req.body.password : "";
+    if (!safeStringEqual(suppliedPassword, configuredPassword)) {
+        const nextCount = attempt && attempt.windowStarted > now - ADMIN_LOGIN_LOCK_MS
+            ? attempt.count + 1
+            : 1;
+        adminLoginAttempts.set(clientKey, {
+            count: nextCount,
+            windowStarted: attempt?.windowStarted || now,
+            lockedUntil: nextCount >= ADMIN_LOGIN_MAX_FAILURES
+                ? now + ADMIN_LOGIN_LOCK_MS
+                : 0
+        });
+
+        return res.status(nextCount >= ADMIN_LOGIN_MAX_FAILURES ? 429 : 401).json({
+            success: false,
+            message: nextCount >= ADMIN_LOGIN_MAX_FAILURES
+                ? "Too many unsuccessful attempts. Try again in 15 minutes."
+                : "Incorrect admin password."
+        });
+    }
+
+    adminLoginAttempts.delete(clientKey);
+    res.setHeader("Cache-Control", "no-store");
     return res.json({
         success: true,
         token: createAdminSession(),
@@ -396,6 +425,7 @@ app.get("/api/admin/analytics", requireAdmin, async (req, res) => {
         if (!result.success || !result.data) {
             throw new Error(result.message || "Analytics data unavailable.");
         }
+        res.setHeader("Cache-Control", "no-store");
         return res.json(result.data);
     } catch (error) {
         console.error("[ADMIN] Analytics request failed:", error.message);
@@ -423,15 +453,15 @@ app.post("/api/create-order", async (req, res) => {
 
         const cleanName = typeof name === "string" ? name.trim() : "";
         const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
-        const cleanPhone = String(phone || "").replace(/\\D/g, "")
-            .replace(/^91(?=\\d{10}$)/, "")
-            .replace(/^0(?=\\d{10}$)/, "");
+        const cleanPhone = String(phone || "").replace(/\D/g, "")
+            .replace(/^91(?=\d{10}$)/, "")
+            .replace(/^0(?=\d{10}$)/, "");
         const cleanQuantity = Number(quantity);
 
         if (
             !cleanName ||
-            !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail) ||
-            !/^[6-9]\\d{9}$/.test(cleanPhone) ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) ||
+            !/^[6-9]\d{9}$/.test(cleanPhone) ||
             !["Family", "Friends"].includes(String(partyType || "")) ||
             !Number.isInteger(cleanQuantity) ||
             cleanQuantity < 1 ||
