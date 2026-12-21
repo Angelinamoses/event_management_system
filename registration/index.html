@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090d1d" />
-  <meta name="description" content="Join Lunara’s Jam Night at Exotica, Nellore on December 26, 2026. Tickets ₹499 with a limited 10% early-bird offer for the first 20 tickets." />
+  <meta name="description" content="Join Lunara’s Jam Night at Exotica, Nellore on December 26, 2026. Tickets ₹499 with a special event price of ₹399 per ticket." />
   <title>Lunara's Jam Night | Live Music in Nellore</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,7 +79,7 @@
         <div class="detail-item"><span class="detail-symbol">✳</span><span class="detail-label">DATE</span><strong>Saturday, 26 December 2026</strong></div>
         <div class="detail-item"><span class="detail-symbol">◷</span><span class="detail-label">TIME</span><strong>6 PM onwards</strong></div>
         <div class="detail-item"><span class="detail-symbol">⌖</span><span class="detail-label">VENUE</span><strong>Exotica, Magunta Layout, Nellore</strong></div>
-        <div class="detail-item price-detail"><span class="detail-symbol">₹</span><span class="detail-label">ENTRY</span><strong>₹499 <small>/ ticket</small></strong></div>
+        <div class="detail-item price-detail"><span class="detail-symbol">₹</span><span class="detail-label">ENTRY</span><strong><s>₹499</s> ₹399 <small>/ ticket</small></strong></div>
       </div>
     </section>
 
@@ -89,8 +89,8 @@
         <div class="booking-intro">
           <p class="eyebrow"><span class="eyebrow-line"></span> SECURE YOUR ENTRY</p>
           <h2>Meet us<br><em>at the jam.</em></h2>
-          <p>Bring your favourite people. We’ll bring the music. Your Jam Night ticket is ₹499, with a limited 10% early-bird offer for the first 20 tickets.</p>
-          <div class="ticket-stamp"><span>✳</span><div><small>ONE TICKET</small><strong>₹499</strong></div><small>GOOD MUSIC<br>GOOD MEMORIES</small></div>
+          <p>Bring your favourite people. We’ll bring the music. Your Jam Night ticket is ₹499, with a special event price of ₹399 per ticket.</p>
+          <div class="ticket-stamp"><span>✳</span><div><small>SPECIAL PRICE</small><strong>₹399</strong></div><small>GOOD MUSIC<br>GOOD MEMORIES</small></div>
         </div>
 
         <div class="booking-card">
@@ -128,30 +128,17 @@
                 <option value="3">3 tickets</option><option value="4">4 tickets</option><option value="5">5 tickets</option>
               </select>
             </div>
-            <div class="early-bird-offer" id="earlyBirdOffer">
-              <div class="early-bird-top">
-                <span class="early-bird-kicker">✳ LIMITED EARLY-BIRD RELEASE</span>
-                <span class="early-bird-badge">10% OFF</span>
-              </div>
-              <h4>First 20 tickets get the early-bird price.</h4>
-              <p>Be among the first to book and save ₹49.90 on every ticket. This offer closes after 20 discounted ticket units are claimed. Each early-bird checkout holds its allocation for 20 minutes.</p>
-              <div class="early-bird-code-row">
-                <span class="early-bird-code-label">YOUR EARLY-BIRD CODE</span>
-                <strong>JAM10</strong>
-                <span class="early-bird-price">₹449.10 / ticket</span>
-              </div>
-              <div class="coupon-controls">
-                <label class="visually-hidden" for="couponCode">Early-bird coupon code</label>
-                <input id="couponCode" name="couponCode" type="text" placeholder="Enter code JAM10" autocomplete="off" maxlength="20" aria-describedby="couponStatus">
-                <button id="applyCouponButton" type="button">Apply</button>
-              </div>
-              <p class="coupon-status" id="couponStatus" role="status" aria-live="polite">Only the first 20 ticket units qualify. Apply JAM10 to claim 10% off while the allocation lasts.</p>
+            <div class="jam-special-offer">
+              <div class="jam-special-heading"><span>✳ LUNARA JAM NIGHT SPECIAL</span><strong>₹100 OFF</strong></div>
+              <h4>Your ticket, now just ₹399.</h4>
+              <p>Get the full Jam Night experience for less. No coupon code, no extra steps. The special price is applied automatically.</p>
+              <div class="jam-price-line"><span class="old-price">₹499</span><strong>₹399 <small>/ ticket</small></strong><span class="save-pill">SAVE ₹100</span></div>
             </div>
             <div class="total-box">
-              <div><span>Ticket price</span><strong id="ticketPriceDisplay">₹499</strong></div>
-              <div><span>Subtotal</span><strong id="subtotalDisplay">₹499</strong></div>
-              <div class="discount-row" id="discountRow" hidden><span>Early-bird discount (10%)</span><strong id="discountAmountDisplay">−₹0</strong></div>
-              <div class="total-row"><span>Total payable</span><strong id="totalAmountDisplay">₹499</strong></div>
+              <div><span>Special ticket price</span><strong id="ticketPriceDisplay">₹399</strong></div>
+              <div><span>Subtotal</span><strong id="subtotalDisplay">₹399</strong></div>
+              
+              <div class="total-row"><span>Total payable</span><strong id="totalAmountDisplay">₹399</strong></div>
             </div>
             <button class="button button-primary submit-button" id="payButton" type="submit">
               <span id="payButtonText">Continue to payment</span><span class="button-arrow">↗</span>
@@ -178,6 +165,23 @@
     </section>
   </main>
 
+  <div class="offer-modal" id="offerModal" hidden role="dialog" aria-modal="true" aria-labelledby="offerModalTitle">
+    <div class="offer-modal-backdrop" data-close-offer></div>
+    <div class="offer-modal-card">
+      <button class="offer-modal-close" type="button" aria-label="Close offer" data-close-offer>×</button>
+      <span class="offer-modal-kicker">A LITTLE MORE REASON TO COME OUT</span>
+      <div class="offer-modal-star">✳</div>
+      <p class="offer-modal-brand">LUNARA PRESENTS</p>
+      <h2 id="offerModalTitle">JAM NIGHT<br><em>SPECIAL</em></h2>
+      <p class="offer-modal-copy">Your night of live music is now just</p>
+      <div class="offer-modal-price"><span>₹499</span><strong>₹399</strong></div>
+      <div class="offer-modal-saving">SAVE ₹100 ON EVERY TICKET</div>
+      <p class="offer-modal-note">No code needed. The special price is already applied.</p>
+      <a class="button button-primary offer-modal-cta" href="#book" id="offerModalCta">Get your tickets <span>↗</span></a>
+      <p class="offer-modal-event">26 DECEMBER · 6 PM ONWARDS · EXOTICA, NELLORE</p>
+    </div>
+  </div>
+  <button class="offer-toast" id="offerToast" type="button" aria-label="View Jam Night special offer"><span>✳</span><span><small>JAM NIGHT SPECIAL</small><strong>Tickets just ₹399</strong></span><b>↗</b></button>
   <footer class="footer">
     <div class="footer-main"><a class="brand" href="#home"><span class="brand-mark">✳</span><span>LUNARA<span class="brand-dot">.</span></span></a><p>Made for nights that stay with you.</p><a href="https://www.instagram.com/bandlunara" target="_blank" rel="noopener noreferrer">@bandlunara ↗</a></div>
     <div class="footer-bottom"><span>© 2026 Lunara. All rights reserved.</span><span>JAM NIGHT · NELLORE</span></div>
