@@ -55,7 +55,7 @@
         <div>
           <p class="eyebrow">LUNARA / EVENT OPERATIONS</p>
           <h1>Jam Night dashboard</h1>
-          <p class="muted">A live view of paid registrations and early-bird performance.</p>
+          <p class="muted">A live view of paid registrations and Jam Night Special sales.</p>
         </div>
         <div class="top-actions">
           <span class="live-pill"><span></span> EVENT DATA</span>
@@ -69,7 +69,7 @@
         <div><span>DATE</span><strong>Saturday, 26 December 2026</strong></div>
         <div><span>TIME</span><strong>6 PM onwards</strong></div>
         <div><span>VENUE</span><strong>Exotica, Magunta Layout, Nellore</strong></div>
-        <div><span>TICKET PRICE</span><strong>₹499</strong></div>
+        <div><span>SPECIAL TICKET PRICE</span><strong>₹399</strong></div>
       </section>
 
       <section class="section-block" id="overview">
@@ -81,7 +81,7 @@
           <article class="metric-card metric-primary"><span>PAID BOOKINGS</span><strong id="paidBookings">—</strong><small>Confirmed registrations</small></article>
           <article class="metric-card"><span>TICKETS SOLD</span><strong id="ticketsSold">—</strong><small>Paid ticket units</small></article>
           <article class="metric-card"><span>NET REVENUE</span><strong id="netRevenue">—</strong><small>Amount collected</small></article>
-          <article class="metric-card"><span>EARLY-BIRD LEFT</span><strong id="earlyBirdRemaining">—</strong><small>Of 20 discounted tickets</small></article>
+          <article class="metric-card"><span>PRICE PER TICKET</span><strong>₹399</strong><small>Jam Night Special</small></article>
         </div>
       </section>
 
@@ -91,13 +91,9 @@
           <article class="panel revenue-panel">
             <div class="panel-heading"><div><h3>Revenue summary</h3><p class="muted">Paid bookings only</p></div><span class="panel-icon">₹</span></div>
             <div class="revenue-line"><span>Gross ticket value</span><strong id="grossRevenue">—</strong></div>
-            <div class="revenue-line discount-line"><span>Early-bird discounts</span><strong id="discountGiven">—</strong></div>
+            
             <div class="revenue-total"><span>Net collected</span><strong id="revenueTotal">—</strong></div>
-            <div class="early-progress-wrap">
-              <div class="progress-heading"><span>JAM10 allocation</span><strong id="earlyBirdProgressText">—</strong></div>
-              <div class="progress-track"><div id="earlyBirdProgress" class="progress-fill"></div></div>
-              <p class="muted" id="earlyBirdSubtext">First 20 ticket units · 10% off</p>
-            </div>
+            <p class="muted">Every ticket is priced at ₹399 under the Jam Night Special.</p>
           </article>
 
           <article class="panel group-panel">
@@ -133,7 +129,7 @@
         <div class="panel table-panel">
           <div class="table-scroll">
             <table>
-              <thead><tr><th>ATTENDEE</th><th>GROUP</th><th>TICKETS</th><th>COUPON</th><th>AMOUNT PAID</th><th>EMAIL</th><th>BOOKED</th></tr></thead>
+              <thead><tr><th>ATTENDEE</th><th>GROUP</th><th>TICKETS</th><th>PRICE PAID</th><th>AMOUNT PAID</th><th>EMAIL</th><th>BOOKED</th></tr></thead>
               <tbody id="bookingRows"><tr><td colspan="7" class="empty-table">No booking data loaded.</td></tr></tbody>
             </table>
           </div>
