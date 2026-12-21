@@ -75,7 +75,6 @@ function setText(id, value) {
 
 function renderDashboard(data) {
   const summary = data.summary || {};
-  const early = data.earlyBird || {};
   const familyTickets = Number(summary.familyTickets || 0);
   const friendsTickets = Number(summary.friendsTickets || 0);
   const groupTotal = familyTickets + friendsTickets;
@@ -85,20 +84,13 @@ function renderDashboard(data) {
   setText("ticketsSold", Number(summary.ticketsSold || 0).toLocaleString("en-IN"));
   setText("netRevenue", money(summary.netRevenue));
   setText("grossRevenue", money(summary.grossRevenue));
-  setText("discountGiven", "−" + money(summary.discountGiven));
   setText("revenueTotal", money(summary.netRevenue));
-  setText("earlyBirdRemaining", Number(early.remaining || 0).toLocaleString("en-IN"));
-  setText("earlyBirdProgressText", (Number(early.paidTickets || 0) + Number(early.reservedTickets || 0)) + " / " + Number(early.limit || 20) + " allocated");
-  setText("earlyBirdSubtext", Number(early.paidTickets || 0) + " paid · " + Number(early.reservedTickets || 0) + " temporarily held · 10% off");
   setText("familyTickets", familyTickets + " tickets");
   setText("familyBookings", Number(summary.familyBookings || 0) + " bookings");
   setText("friendsTickets", friendsTickets + " tickets");
   setText("friendsBookings", Number(summary.friendsBookings || 0) + " bookings");
   setText("groupTotal", groupTotal + " tickets");
 
-  const allocated = Number(early.paidTickets || 0) + Number(early.reservedTickets || 0);
-  const earlyPercent = Number(early.limit || 20) > 0 ? Math.min(100, allocated / Number(early.limit || 20) * 100) : 0;
-  document.getElementById("earlyBirdProgress").style.width = earlyPercent + "%";
 
   const familyPercent = groupTotal ? familyTickets / groupTotal * 100 : 0;
   const friendsPercent = groupTotal ? friendsTickets / groupTotal * 100 : 0;
@@ -220,7 +212,7 @@ function exportCsv() {
   const headers = ["Booking ID", "Name", "Email", "Phone", "Group", "Tickets", "Subtotal", "Discount", "Amount Paid", "Booking Date", "Email Status"];
   const rows = bookings.map(item => [
     item.bookingId, item.name, item.email, item.phone, item.partyType, item.quantity,
-    item.couponCode, item.subtotal, item.discount, item.amount, item.bookingDate, item.emailStatus
+    item.subtotal, item.discount, item.amount, item.bookingDate, item.emailStatus
   ]);
   const csvCell = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
   const csv = [headers, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n");
