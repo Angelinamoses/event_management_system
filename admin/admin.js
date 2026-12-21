@@ -181,7 +181,7 @@ function renderBookings(bookings) {
     const coupon = document.createElement("td");
     const couponChip = document.createElement("span");
     couponChip.className = item.couponCode ? "coupon-chip" : "muted";
-    couponChip.textContent = item.couponCode || "—";
+    couponChip.textContent = money(Number(item.subtotal || 0) / Math.max(1, Number(item.quantity || 1)));
     coupon.appendChild(couponChip);
 
     const amount = document.createElement("td");
