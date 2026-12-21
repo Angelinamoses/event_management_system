@@ -1,20 +1,11 @@
-/* Lunara's Jam Night — Razorpay checkout client.
-   IMPORTANT: The backend must create orders and verify signatures.
-   Never place RAZORPAY_KEY_SECRET in this file. */
-const TICKET_PRICE = 499;
-const API_BASE_URL = "https://lunara-snow-fall-backend.onrender.com"; // Set to your deployed HTTPS backend URL, e.g. https://your-api.onrender.com
-
+/* Lunara's Jam Night — fixed-price Razorpay checkout. */
+const TICKET_PRICE = 399;
+const API_BASE_URL = "https://lunara-snow-fall-backend.onrender.com";
 const form = document.getElementById("registrationForm");
 const ticketSelect = document.getElementById("tickets");
 const ticketPriceDisplay = document.getElementById("ticketPriceDisplay");
 const subtotalDisplay = document.getElementById("subtotalDisplay");
 const totalAmountDisplay = document.getElementById("totalAmountDisplay");
-const discountRow = document.getElementById("discountRow");
-const discountAmountDisplay = document.getElementById("discountAmountDisplay");
-const earlyBirdOffer = document.getElementById("earlyBirdOffer");
-const couponCodeInput = document.getElementById("couponCode");
-const applyCouponButton = document.getElementById("applyCouponButton");
-const couponStatus = document.getElementById("couponStatus");
 const successSavingsMessage = document.getElementById("successSavingsMessage");
 const statusEl = document.getElementById("formStatus");
 const payButton = document.getElementById("payButton");
@@ -23,70 +14,22 @@ const successScreen = document.getElementById("successScreen");
 const errorScreen = document.getElementById("errorScreen");
 const errorMessage = document.getElementById("paymentErrorMessage");
 const retryButton = document.getElementById("retryPaymentButton");
+const offerModal = document.getElementById("offerModal");
+const offerToast = document.getElementById("offerToast");
 let lastPayload = null;
-let appliedCoupon = "";
 
-const money = value => {
-  const amount = Number(value);
-  return "₹" + amount.toLocaleString("en-IN", {
-    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
-    maximumFractionDigits: 2
-  });
-};
+const money = value => "₹" + Number(value).toLocaleString("en-IN", {
+  minimumFractionDigits: Number.isInteger(Number(value)) ? 0 : 2,
+  maximumFractionDigits: 2
+});
 
 function updateTotal() {
   const quantity = Number(ticketSelect.value) || 1;
-  const subtotalPaise = TICKET_PRICE * quantity * 100;
-  const discountPaise = appliedCoupon === "JAM10"
-    ? Math.round(subtotalPaise * 0.10)
-    : 0;
-  const totalPaise = subtotalPaise - discountPaise;
-
+  const total = TICKET_PRICE * quantity;
   ticketPriceDisplay.textContent = money(TICKET_PRICE);
-  subtotalDisplay.textContent = money(subtotalPaise / 100);
-  discountRow.hidden = discountPaise === 0;
-  discountAmountDisplay.textContent = "−" + money(discountPaise / 100);
-  totalAmountDisplay.textContent = money(totalPaise / 100);
-  earlyBirdOffer.classList.toggle("early-bird--applied", appliedCoupon === "JAM10");
+  subtotalDisplay.textContent = money(total);
+  totalAmountDisplay.textContent = money(total);
 }
-
-applyCouponButton.addEventListener("click", () => {
-  const code = couponCodeInput.value.trim().toUpperCase();
-  couponStatus.classList.remove("coupon-status--success", "coupon-status--error");
-
-  if (!code) {
-    couponStatus.textContent = "Enter the early-bird code JAM10 to apply your saving.";
-    couponStatus.classList.add("coupon-status--error");
-    return;
-  }
-
-  if (code !== "JAM10") {
-    appliedCoupon = "";
-    applyCouponButton.textContent = "Apply";
-    updateTotal();
-    couponStatus.textContent = "That code doesn't look right. Check the banner and try again.";
-    couponStatus.classList.add("coupon-status--error");
-    return;
-  }
-
-  appliedCoupon = "JAM10";
-  couponCodeInput.value = "JAM10";
-  applyCouponButton.textContent = "Applied ✓";
-  couponStatus.textContent = "JAM10 applied. Your 10% early-bird saving will be reserved when you continue to payment, while tickets remain.";
-  couponStatus.classList.add("coupon-status--success");
-  updateTotal();
-});
-
-couponCodeInput.addEventListener("input", () => {
-  if (appliedCoupon && couponCodeInput.value.trim().toUpperCase() !== appliedCoupon) {
-    appliedCoupon = "";
-    applyCouponButton.textContent = "Apply";
-    couponStatus.classList.remove("coupon-status--success");
-    couponStatus.textContent = "Apply JAM10 to see your early-bird price.";
-    updateTotal();
-  }
-});
-
 ticketSelect.addEventListener("change", updateTotal);
 updateTotal();
 
@@ -99,9 +42,9 @@ function setError(id, message) {
 function validate() {
   const name = document.getElementById("fullName").value.trim();
   const email = document.getElementById("email").value.trim();
-  const phone = document.getElementById("phone").value.replace(/\D/g, "").replace(/^91/, "").replace(/^0/, "");
-  const emailOK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const phoneOK = /^[6-9]\d{9}$/.test(phone);
+  const phone = document.getElementById("phone").value.replace(/\\D/g, "").replace(/^91/, "").replace(/^0/, "");
+  const emailOK = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email);
+  const phoneOK = /^[6-9]\\d{9}$/.test(phone);
   const partyType = document.getElementById("partyType").value;
   const partyTypeOK = ["Family", "Friends"].includes(partyType);
   setError("fullName", name.length >= 2 ? "" : "Please enter your full name.");
@@ -144,10 +87,6 @@ form.addEventListener("submit", async event => {
     statusEl.textContent = "Please correct the highlighted details.";
     return;
   }
-  if (!API_BASE_URL) {
-    statusEl.textContent = "Checkout is prepared, but the secure payment server URL has not been configured yet. No payment has been taken.";
-    return;
-  }
   if (!window.Razorpay) {
     showError("Razorpay Checkout could not load. Please check your internet connection and try again.");
     return;
@@ -160,30 +99,20 @@ form.addEventListener("submit", async event => {
     email: document.getElementById("email").value.trim(),
     phone: document.getElementById("phone").value.trim(),
     partyType: document.getElementById("partyType").value,
-    quantity: Number(ticketSelect.value),
-    couponCode: appliedCoupon
+    quantity: Number(ticketSelect.value)
   };
 
   payButton.disabled = true;
   payButtonText.textContent = "Opening secure checkout…";
   try {
-    // Backend must calculate amount from its own fixed ₹499 price, not trust client amount.
     const order = await postJSON("/api/create-order", lastPayload);
     if (!order.orderId || !order.keyId || !order.amount || order.currency !== "INR") {
       throw new Error("The payment server returned incomplete order details.");
     }
-
-    const expectedSubtotalPaise = TICKET_PRICE * lastPayload.quantity * 100;
-    const expectedDiscountPaise = lastPayload.couponCode === "JAM10"
-      ? Math.round(expectedSubtotalPaise * 0.10)
-      : 0;
-    if (Number(order.amount) !== expectedSubtotalPaise - expectedDiscountPaise) {
-      throw new Error("The payment amount does not match your ticket and early-bird selection. Please contact the event team.");
+    const expectedAmountPaise = TICKET_PRICE * lastPayload.quantity * 100;
+    if (Number(order.amount) !== expectedAmountPaise) {
+      throw new Error("The payment amount does not match the ₹399 ticket price. Please contact the event team.");
     }
-    if (lastPayload.couponCode === "JAM10" && !order.reservationId) {
-      throw new Error("The early-bird ticket reservation could not be confirmed. Please try again.");
-    }
-    lastPayload.reservationId = order.reservationId || "";
 
     const checkout = new Razorpay({
       key: order.keyId,
@@ -196,11 +125,9 @@ form.addEventListener("submit", async event => {
       theme: { color: "#13d9f3" },
       modal: {
         ondismiss: () => {
-          if (payButton.disabled) {
-            payButton.disabled = false;
-            payButtonText.textContent = "Continue to payment";
-            statusEl.textContent = "Checkout closed. Any early-bird hold will release automatically after 20 minutes.";
-          }
+          payButton.disabled = false;
+          payButtonText.textContent = "Continue to payment";
+          statusEl.textContent = "Checkout closed. No payment was completed.";
         }
       },
       handler: async payment => {
@@ -214,13 +141,8 @@ form.addEventListener("submit", async event => {
             form.hidden = true;
             errorScreen.hidden = true;
             successScreen.hidden = false;
-            if (lastPayload.couponCode === "JAM10") {
-              const savedPaise = Math.round(TICKET_PRICE * lastPayload.quantity * 100 * 0.10);
-              successSavingsMessage.textContent = "Early bird unlocked! JAM10 saved you " + money(savedPaise / 100) + ".";
-              successSavingsMessage.hidden = false;
-            } else {
-              successSavingsMessage.hidden = true;
-            }
+            successSavingsMessage.textContent = "You got the Lunara Jam Night Special: ₹399 per ticket, saving ₹100 against the regular price.";
+            successSavingsMessage.hidden = false;
           } else {
             throw new Error("Payment could not be verified. Please contact the event team before trying again.");
           }
@@ -246,6 +168,20 @@ form.addEventListener("submit", async event => {
   }
 });
 
+// Show the main offer once per browser session, with a persistent compact offer reminder.
+function closeOffer() {
+  offerModal.hidden = true;
+  sessionStorage.setItem("lunaraJamOfferSeen", "1");
+}
+offerModal.querySelectorAll("[data-close-offer]").forEach(el => el.addEventListener("click", closeOffer));
+offerModal.querySelector("#offerModalCta").addEventListener("click", closeOffer);
+offerToast.addEventListener("click", () => document.getElementById("book").scrollIntoView({ behavior: "smooth" }));
+window.addEventListener("load", () => {
+  if (!sessionStorage.getItem("lunaraJamOfferSeen")) {
+    window.setTimeout(() => { offerModal.hidden = false; }, 650);
+  }
+});
+
 // Lightweight snowfall canvas. Respects reduced-motion preferences.
 (() => {
   const canvas = document.getElementById("snowCanvas");
@@ -267,14 +203,14 @@ form.addEventListener("submit", async event => {
   }
   function draw() {
     ctx.clearRect(0, 0, width, height);
-    for (const f of flakes) {
-      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(218,243,255,${f.alpha})`; ctx.fill();
+    for (const flake of flakes) {
+      ctx.beginPath(); ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(218,243,255,${flake.alpha})`; ctx.fill();
       if (!reduceMotion) {
-        f.y += f.speed; f.x += f.drift;
-        if (f.y > height + 4) { f.y = -4; f.x = Math.random() * width; }
-        if (f.x < -4) f.x = width + 4;
-        if (f.x > width + 4) f.x = -4;
+        flake.y += flake.speed; flake.x += flake.drift;
+        if (flake.y > height + 4) { flake.y = -4; flake.x = Math.random() * width; }
+        if (flake.x < -4) flake.x = width + 4;
+        if (flake.x > width + 4) flake.x = -4;
       }
     }
     if (!reduceMotion) frame = requestAnimationFrame(draw);
