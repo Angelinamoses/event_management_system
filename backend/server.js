@@ -8,7 +8,7 @@ require("dotenv").config();
 const app = express();
 
 const PORT = process.env.PORT || 3000;
-const TICKET_PRICE = 499;
+const TICKET_PRICE = 399;
 const EVENT_NAME = "Lunara's Jam Night";
 const EVENT_DATE = "2026-12-26";
 const EVENT_TIME = "6 PM onwards";
@@ -144,24 +144,11 @@ async function getVerifiedBooking(orderId, paymentId) {
     if (notes.event !== EVENT_NAME) return null;
 
     const quantity = Number(notes.quantity);
-    const couponCode = String(notes.couponCode || "").trim().toUpperCase();
-    const reservationId = String(notes.reservationId || "");
-
-    if (couponCode && couponCode !== EARLY_BIRD_CODE) {
-        throw new Error("Invalid early-bird coupon.");
-    }
-    if (couponCode === EARLY_BIRD_CODE && !reservationId) {
-        throw new Error("Early-bird reservation reference is missing.");
-    }
-    if (!couponCode && reservationId) {
-        throw new Error("Unexpected early-bird reservation reference.");
-    }
-
+    const couponCode = "";
+    const reservationId = "";
     const subtotalPaise = TICKET_PRICE * quantity * 100;
-    const discountPaise = couponCode === EARLY_BIRD_CODE
-        ? Math.round(subtotalPaise * EARLY_BIRD_RATE)
-        : 0;
-    const expectedAmountPaise = subtotalPaise - discountPaise;
+    const discountPaise = 0;
+    const expectedAmountPaise = subtotalPaise;
 
     if (
         !order.receipt ||
@@ -176,7 +163,7 @@ async function getVerifiedBooking(orderId, paymentId) {
         order.amount !== expectedAmountPaise ||
         order.currency !== "INR"
     ) {
-        throw new Error("Registration details or early-bird pricing could not be validated.");
+        throw new Error("Registration details or Jam Night Special pricing could not be validated.");
     }
 
     return {
@@ -437,18 +424,15 @@ app.get("/api/admin/analytics", requireAdmin, async (req, res) => {
 
 // Health check
 app.get("/", (req, res) => {
-    res.send("Lunara Jam Night payment backend is running.");
+    res.send("Lunara Jam Night payment backend is running. Ticket price: ₹399.");
 });
 
 // CREATE ORDER
 app.post("/api/create-order", async (req, res) => {
-    let reservationId = "";
+    
 
     try {
         const { name, email, phone, quantity, partyType } = req.body;
-        const requestedCoupon = typeof req.body.couponCode === "string"
-            ? req.body.couponCode.trim().toUpperCase()
-            : "";
 
         const cleanName = typeof name === "string" ? name.trim() : "";
         const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
@@ -472,41 +456,9 @@ app.post("/api/create-order", async (req, res) => {
             });
         }
 
-        if (requestedCoupon && requestedCoupon !== EARLY_BIRD_CODE) {
-            return res.status(400).json({
-                success: false,
-                message: "That early-bird code is not valid."
-            });
-        }
-
         const subtotalPaise = TICKET_PRICE * cleanQuantity * 100;
-        const discountPaise = requestedCoupon === EARLY_BIRD_CODE
-            ? Math.round(subtotalPaise * EARLY_BIRD_RATE)
-            : 0;
-        const finalAmountPaise = subtotalPaise - discountPaise;
-
-        // Reserve from the first 20 ticket quota before issuing a discounted order.
-        if (requestedCoupon === EARLY_BIRD_CODE) {
-            const reservation = await appsScriptRequest({
-                action: "reserveEarlyBird",
-                quantity: cleanQuantity,
-                couponCode: EARLY_BIRD_CODE
-            });
-
-            if (!reservation.success) {
-                return res.status(409).json({
-                    success: false,
-                    message: reservation.message ||
-                        "The first 20 early-bird tickets have been claimed. You can still book at the regular price.",
-                    earlyBirdRemaining: Number(reservation.remaining || 0)
-                });
-            }
-
-            reservationId = reservation.reservationId;
-            if (!reservationId) {
-                throw new Error("Early-bird reservation could not be created.");
-            }
-        }
+        const discountPaise = 0;
+        const finalAmountPaise = subtotalPaise;
 
         const order = await razorpay.orders.create({
             amount: finalAmountPaise,
@@ -529,18 +481,6 @@ app.post("/api/create-order", async (req, res) => {
             }
         });
 
-        if (reservationId) {
-            const attached = await appsScriptRequest({
-                action: "attachEarlyBirdOrder",
-                reservationId,
-                orderId: order.id
-            });
-
-            if (!attached.success) {
-                throw new Error("Could not link the early-bird reservation to the payment order.");
-            }
-        }
-
         console.log("[ORDER] Created:", order.id, {
             quantity: cleanQuantity,
             couponCode: requestedCoupon || "NONE",
@@ -561,22 +501,11 @@ app.post("/api/create-order", async (req, res) => {
         });
 
     } catch (error) {
-        if (reservationId) {
-            try {
-                await appsScriptRequest({
-                    action: "releaseEarlyBird",
-                    reservationId
-                });
-            } catch (releaseError) {
-                console.error("[EARLY BIRD] Reservation release after order error failed:", releaseError.message);
-            }
-        }
-
         console.error("[ORDER] Creation failed:", error.message);
 
         return res.status(500).json({
             success: false,
-            message: "Unable to create payment order. Please try again."
+            message: "Unable to create Jam Night Special payment order. Please try again."
         });
     }
 });
