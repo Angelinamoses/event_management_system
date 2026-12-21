@@ -13,9 +13,6 @@ const EVENT_NAME = "Lunara's Jam Night";
 const EVENT_DATE = "2026-12-26";
 const EVENT_TIME = "6 PM onwards";
 const EVENT_VENUE = "Exotica, Magunta Layout, Nellore";
-const EARLY_BIRD_CODE = "JAM10";
-const EARLY_BIRD_LIMIT = 20;
-const EARLY_BIRD_RATE = 0.10;
 const ADMIN_SESSION_TTL_MS = 6 * 60 * 60 * 1000;
 const ADMIN_LOGIN_MAX_FAILURES = 8;
 const ADMIN_LOGIN_LOCK_MS = 15 * 60 * 1000;
@@ -505,36 +502,6 @@ app.post("/api/create-order", async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Unable to create Jam Night Special payment order. Please try again."
-        });
-    }
-});
-
-// Release an early-bird hold when the customer closes Checkout without completing payment.
-app.post("/api/release-early-bird", async (req, res) => {
-    try {
-        const reservationId = String(req.body.reservationId || "");
-
-        if (!reservationId) {
-            return res.status(400).json({
-                success: false,
-                message: "Reservation reference is required."
-            });
-        }
-
-        const result = await appsScriptRequest({
-            action: "releaseEarlyBird",
-            reservationId
-        });
-
-        return res.json({
-            success: result.success === true,
-            message: result.message || "Reservation release processed."
-        });
-    } catch (error) {
-        console.error("[EARLY BIRD] Release failed:", error.message);
-        return res.status(500).json({
-            success: false,
-            message: "Unable to release early-bird reservation."
         });
     }
 });
