@@ -43,7 +43,7 @@ function validate() {
   const name = document.getElementById("fullName").value.trim();
   const email = document.getElementById("email").value.trim();
   const phone = document.getElementById("phone").value.replace(/\D/g, "").replace(/^91/, "").replace(/^0/, "");
-  const emailOK = /^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email);
+  const emailOK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const phoneOK = /^[6-9]\d{9}$/.test(phone);
   const partyType = document.getElementById("partyType").value;
   const partyTypeOK = ["Family", "Friends"].includes(partyType);
