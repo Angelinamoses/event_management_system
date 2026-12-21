@@ -191,3 +191,126 @@ body{font-size:17px}
 @keyframes offerPop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:500px){.offer-modal-card{padding:30px 20px 22px}.offer-modal-price strong{font-size:3rem}.offer-toast{right:12px;bottom:12px;padding:10px 12px}.jam-special-heading{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.offer-modal-card{animation:none}}
+
+
+/* Responsive layout refinements for laptops, tablets and phones */
+@media (min-width: 701px) and (max-width: 1200px) {
+  .hero {
+    min-height: 620px;
+    padding: 72px clamp(38px, 6vw, 76px) 82px;
+    gap: clamp(18px, 3vw, 42px);
+  }
+  .hero-art {
+    height: clamp(300px, 36vw, 410px);
+    min-height: 300px;
+  }
+  .orbit-one { width: min(34vw, 360px); }
+  .orbit-two { width: min(43vw, 450px); }
+  .section-wrap {
+    padding-left: clamp(38px, 6vw, 76px);
+    padding-right: clamp(38px, 6vw, 76px);
+  }
+  .booking-layout { gap: clamp(28px, 5vw, 64px); }
+}
+@media (min-width: 701px) and (max-height: 800px) {
+  .hero {
+    height: auto;
+    min-height: 590px;
+    padding-top: 54px;
+    padding-bottom: 76px;
+  }
+  h1 { font-size: clamp(3.7rem, 6.3vw, 6.2rem); }
+  .hero-description { margin-top: 18px; margin-bottom: 22px; }
+  .hero-meta { margin-top: 34px; }
+  .hero-art { height: 350px; min-height: 300px; }
+  .offer-modal { padding: 14px; }
+  .offer-modal-card {
+    max-height: calc(100vh - 28px);
+    max-height: calc(100dvh - 28px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 700px) {
+  html { scroll-padding-top: 76px; }
+  .hero, .section-wrap, .footer {
+    min-width: 0;
+  }
+  .hero { width: 100%; }
+  .experience-grid, .booking-layout { min-width: 0; }
+  .booking-card { width: 100%; min-width: 0; }
+  .offer-modal {
+    padding: max(10px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
+    overflow-y: auto;
+    align-items: center;
+  }
+  .offer-modal-card {
+    width: min(100%, 460px);
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+    padding: clamp(22px, 6vw, 30px) clamp(17px, 5vw, 24px) 20px;
+    border-radius: 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .offer-modal-close { top: 10px; right: 10px; }
+  .offer-modal-kicker { display: block; padding: 0 28px; font-size: clamp(.55rem, 2.5vw, .65rem); }
+  .offer-modal-star { margin-top: 7px; font-size: 1.6rem; }
+  .offer-modal-brand { font-size: .58rem; }
+  .offer-modal-card h2 {
+    font-size: clamp(2.45rem, 12vw, 3.5rem);
+    margin: 7px 0 11px;
+  }
+  .offer-modal-copy { font-size: .84rem; }
+  .offer-modal-price { gap: 11px; margin: 5px 0; }
+  .offer-modal-price span { font-size: 1rem; }
+  .offer-modal-price strong { font-size: clamp(2.65rem, 13vw, 3.25rem); }
+  .offer-modal-saving {
+    max-width: 100%;
+    white-space: normal;
+    font-size: clamp(.59rem, 2.7vw, .7rem);
+    padding: 7px 10px;
+  }
+  .offer-modal-cta { min-height: 48px; margin-top: 7px; }
+  .offer-modal-event {
+    max-width: 290px;
+    margin: 0 auto;
+    font-size: .58rem;
+    line-height: 1.55;
+  }
+  .offer-toast {
+    max-width: calc(100vw - 24px);
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 380px) {
+  .offer-modal-card { padding: 23px 15px 18px; }
+  .offer-modal-kicker { letter-spacing: .11em; }
+  .offer-modal-card h2 { font-size: 2.35rem; }
+  .offer-modal-price strong { font-size: 2.6rem; }
+  .offer-modal-event { font-size: .54rem; }
+  .offer-toast { padding: 9px 11px; gap: 8px; }
+  .offer-toast strong { font-size: .75rem; }
+}
+@media (max-height: 560px) and (max-width: 900px) {
+  .offer-modal {
+    align-items: flex-start;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .offer-modal-card {
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    padding-top: 18px;
+    padding-bottom: 15px;
+  }
+  .offer-modal-star { margin-top: 2px; }
+  .offer-modal-card h2 { margin: 4px 0 8px; }
+  .offer-modal-price strong { font-size: 2.5rem; }
+  .offer-modal-note { margin: 7px 0; }
+  .offer-modal-cta { margin-bottom: 7px; }
+}
