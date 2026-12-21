@@ -474,8 +474,8 @@ app.post("/api/create-order", async (req, res) => {
                 phone: cleanPhone,
                 partyType: String(partyType),
                 quantity: String(cleanQuantity),
-                couponCode: requestedCoupon,
-                reservationId,
+                couponCode: "",
+                reservationId: "",
                 subtotal: (subtotalPaise / 100).toFixed(2),
                 discountAmount: (discountPaise / 100).toFixed(2)
             }
@@ -483,8 +483,7 @@ app.post("/api/create-order", async (req, res) => {
 
         console.log("[ORDER] Created:", order.id, {
             quantity: cleanQuantity,
-            couponCode: requestedCoupon || "NONE",
-            earlyBirdReservation: Boolean(reservationId),
+            pricePerTicket: TICKET_PRICE,
             amountPaise: order.amount
         });
 
@@ -494,8 +493,8 @@ app.post("/api/create-order", async (req, res) => {
             keyId: process.env.RAZORPAY_KEY_ID,
             amount: order.amount,
             currency: order.currency,
-            couponCode: requestedCoupon,
-            reservationId,
+            couponCode: "",
+            reservationId: "",
             subtotal: subtotalPaise / 100,
             discountAmount: discountPaise / 100
         });
