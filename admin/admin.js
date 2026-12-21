@@ -217,7 +217,7 @@ function exportCsv() {
     dashboardMessage.textContent = "There are no paid bookings to export yet.";
     return;
   }
-  const headers = ["Booking ID", "Name", "Email", "Phone", "Group", "Tickets", "Coupon", "Subtotal", "Discount", "Amount Paid", "Booking Date", "Email Status"];
+  const headers = ["Booking ID", "Name", "Email", "Phone", "Group", "Tickets", "Subtotal", "Discount", "Amount Paid", "Booking Date", "Email Status"];
   const rows = bookings.map(item => [
     item.bookingId, item.name, item.email, item.phone, item.partyType, item.quantity,
     item.couponCode, item.subtotal, item.discount, item.amount, item.bookingDate, item.emailStatus
