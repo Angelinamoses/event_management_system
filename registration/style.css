@@ -92,3 +92,225 @@ body{font-size:17px}
  .form-heading h3,.success-screen h3,.payment-result h3{font-size:1.65rem}
  .form-heading p{font-size:.88rem}
 }
+
+
+/* Lunara Crew Deal coupon styling */
+.crew-deal{margin:19px 0 20px;padding:18px 19px;border:1px solid rgba(120,190,240,.28);border-radius:16px;background:linear-gradient(115deg,rgba(113,87,190,.16),rgba(17,190,203,.10));box-shadow:inset 0 1px rgba(255,255,255,.035);transition:border-color .2s,box-shadow .2s}
+.crew-deal--eligible{border-color:rgba(75,220,205,.58);box-shadow:0 0 0 3px rgba(19,217,243,.07),inset 0 1px rgba(255,255,255,.05)}
+.crew-deal-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.crew-deal-kicker{font-size:.68rem;font-weight:800;letter-spacing:.13em;color:#b7c5ed}
+.crew-deal-badge{padding:5px 10px;border-radius:999px;background:rgba(19,217,243,.13);border:1px solid rgba(19,217,243,.32);color:#8cecf4;font-size:.68rem;font-weight:800;letter-spacing:.08em;white-space:nowrap}
+.crew-deal>p:not(.coupon-status){margin:10px 0 13px;color:#c1cbe0;font-size:.82rem;line-height:1.65}
+.coupon-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
+.coupon-controls input{min-width:0;width:100%;padding:12px 13px;border:1px solid rgba(145,167,222,.25);border-radius:10px;background:rgba(5,12,28,.72);color:#f4f6ff;outline:none;font-size:.88rem;text-transform:uppercase}
+.coupon-controls input::placeholder{color:#7785a3;text-transform:none}
+.coupon-controls input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(19,217,243,.09)}
+.coupon-controls button{padding:0 17px;border:1px solid rgba(90,202,233,.35);border-radius:10px;background:linear-gradient(110deg,rgba(155,121,255,.2),rgba(19,217,243,.18));color:#eaf9ff;font-size:.82rem;font-weight:800;cursor:pointer;transition:background .2s,transform .2s}
+.coupon-controls button:hover{background:linear-gradient(110deg,rgba(155,121,255,.32),rgba(19,217,243,.28));transform:translateY(-1px)}
+.coupon-status{margin-top:9px;color:#9aa9c5;font-size:.72rem;line-height:1.5}
+.coupon-status strong{color:#c9e9ff;letter-spacing:.07em}
+.coupon-status--success{color:#77e5bd}
+.coupon-status--error{color:#ff9ab2}
+.discount-row{color:#78e1b7!important}
+.discount-row strong{color:#78e1b7!important}
+.discount-row[hidden]{display:none}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.success-promo{max-width:390px;margin:0 auto 20px!important;padding:12px 15px;border:1px solid rgba(85,215,176,.28);border-radius:12px;background:rgba(85,215,176,.08);color:#83e7c0!important;font-size:.82rem!important}
+.success-promo[hidden]{display:none}
+@media(max-width:390px){.coupon-controls{grid-template-columns:1fr}.coupon-controls button{min-height:44px}}
+
+
+/* Lunara's Jam Night early-bird offer */
+.early-bird-offer{margin:19px 0 20px;padding:19px;border:1px solid rgba(118,194,242,.32);border-radius:17px;background:linear-gradient(118deg,rgba(115,85,193,.19),rgba(14,173,197,.13));box-shadow:inset 0 1px rgba(255,255,255,.04);position:relative;overflow:hidden}
+.early-bird-offer:after{content:"";position:absolute;width:130px;height:130px;right:-55px;top:-65px;border-radius:50%;background:rgba(19,217,243,.10);filter:blur(18px);pointer-events:none}
+.early-bird-top{display:flex;justify-content:space-between;align-items:center;gap:12px;position:relative;z-index:1}
+.early-bird-kicker{font-size:.67rem;font-weight:800;letter-spacing:.12em;color:#c5d5f4}
+.early-bird-badge{padding:5px 10px;border-radius:999px;border:1px solid rgba(89,222,204,.36);background:rgba(74,211,186,.12);color:#8be8ce;font-size:.68rem;font-weight:900;letter-spacing:.08em;white-space:nowrap}
+.early-bird-offer h4{position:relative;z-index:1;margin:12px 0 5px;font-family:var(--display);font-size:1.1rem;line-height:1.35;color:#f2f5ff}
+.early-bird-offer>p:not(.coupon-status){position:relative;z-index:1;margin:0 0 14px;color:#b9c5dd;font-size:.8rem;line-height:1.65}
+.early-bird-code-row{position:relative;z-index:1;display:flex;align-items:center;flex-wrap:wrap;gap:9px 14px;margin:13px 0 14px;padding:12px 14px;border:1px dashed rgba(166,191,239,.33);border-radius:12px;background:rgba(5,12,28,.38)}
+.early-bird-code-label{font-size:.58rem;letter-spacing:.11em;color:#91a4c5;font-weight:800}
+.early-bird-code-row strong{font-family:var(--display);font-size:1.12rem;letter-spacing:.15em;color:#d9d2ff}
+.early-bird-price{margin-left:auto;font-size:.72rem;font-weight:800;color:#87ead0}
+.coupon-controls{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
+.coupon-controls input{min-width:0;width:100%;padding:12px 13px;border:1px solid rgba(145,167,222,.25);border-radius:10px;background:rgba(5,12,28,.72);color:#f4f6ff;outline:none;font-size:.88rem;text-transform:uppercase}
+.coupon-controls input::placeholder{color:#7785a3;text-transform:none}
+.coupon-controls input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(19,217,243,.09)}
+.coupon-controls button{padding:0 17px;border:1px solid rgba(90,202,233,.35);border-radius:10px;background:linear-gradient(110deg,rgba(155,121,255,.2),rgba(19,217,243,.18));color:#eaf9ff;font-size:.82rem;font-weight:800;cursor:pointer;transition:background .2s,transform .2s}
+.coupon-controls button:hover{background:linear-gradient(110deg,rgba(155,121,255,.32),rgba(19,217,243,.28));transform:translateY(-1px)}
+.coupon-status{position:relative;z-index:1;margin-top:9px;color:#9aa9c5;font-size:.72rem;line-height:1.5}
+.coupon-status--success{color:#77e5bd}
+.coupon-status--error{color:#ff9ab2}
+.discount-row{color:#78e1b7!important}
+.discount-row strong{color:#78e1b7!important}
+.discount-row[hidden]{display:none}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.success-promo{max-width:390px;margin:0 auto 20px!important;padding:12px 15px;border:1px solid rgba(85,215,176,.28);border-radius:12px;background:rgba(85,215,176,.08);color:#83e7c0!important;font-size:.82rem!important}
+.success-promo[hidden]{display:none}
+@media(max-width:390px){.coupon-controls{grid-template-columns:1fr}.coupon-controls button{min-height:44px}.early-bird-price{margin-left:0}}
+
+.early-bird--applied{border-color:rgba(77,222,190,.65);box-shadow:0 0 0 3px rgba(77,222,190,.08),inset 0 1px rgba(255,255,255,.05)}
+
+/* Jam Night group classification field */
+.field--error select{border-color:#ff779d!important}
+.early-bird--applied{border-color:rgba(77,222,190,.65);box-shadow:0 0 0 3px rgba(77,222,190,.08),inset 0 1px rgba(255,255,255,.05)}
+
+/* Jam Night Special pricing and promotional modal */
+.jam-special-offer{margin:19px 0 20px;padding:20px;border:1px solid rgba(89,222,204,.38);border-radius:17px;background:linear-gradient(118deg,rgba(115,85,193,.22),rgba(14,173,197,.17));box-shadow:0 12px 35px rgba(0,0,0,.16);position:relative;overflow:hidden}
+.jam-special-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.68rem;font-weight:900;letter-spacing:.11em;color:#cbd9f5}
+.jam-special-heading strong,.save-pill{padding:6px 10px;border-radius:999px;background:rgba(76,220,190,.14);border:1px solid rgba(76,220,190,.34);color:#8cf0d0;font-size:.68rem;white-space:nowrap}
+.jam-special-offer h4{margin:13px 0 5px;font-family:var(--display);font-size:1.25rem;color:#fff}
+.jam-special-offer p{color:#c1cbe0;font-size:.86rem;line-height:1.65}
+.jam-price-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:13px;border:1px dashed rgba(166,191,239,.33);border-radius:12px;background:rgba(5,12,28,.38)}
+.old-price{text-decoration:line-through;color:#8793ae;font-size:1rem}
+.jam-price-line>strong{font-family:var(--display);font-size:1.55rem;color:#8cecf4}
+.jam-price-line>strong small{font-size:.7rem;color:#b4c0d9}
+.offer-modal[hidden]{display:none}
+.offer-modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px}
+.offer-modal-backdrop{position:absolute;inset:0;background:rgba(3,6,18,.82);backdrop-filter:blur(10px)}
+.offer-modal-card{position:relative;z-index:1;width:min(510px,100%);padding:34px 32px 27px;text-align:center;border:1px solid rgba(133,190,240,.4);border-radius:25px;background:radial-gradient(circle at 50% 0,rgba(100,111,226,.3),transparent 48%),linear-gradient(145deg,#171d3b,#0b1b2b);box-shadow:0 28px 100px rgba(0,0,0,.55);animation:offerPop .35s ease-out}
+.offer-modal-close{position:absolute;top:13px;right:16px;width:36px;height:36px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(255,255,255,.07);color:#fff;font-size:1.5rem;cursor:pointer}
+.offer-modal-kicker,.offer-modal-brand{font-size:.65rem;font-weight:900;letter-spacing:.16em;color:#a8b9dc}
+.offer-modal-star{font-size:2rem;color:var(--cyan);margin:10px 0 0;text-shadow:0 0 24px rgba(19,217,243,.5)}
+.offer-modal-card h2{font-family:var(--display);font-size:clamp(2.7rem,10vw,4rem);line-height:.96;letter-spacing:-.07em;margin:8px 0 14px}
+.offer-modal-card h2 em{font-family:var(--serif);font-weight:600;color:#6de3ee}
+.offer-modal-copy{color:#c4cde0;font-size:.9rem}
+.offer-modal-price{display:flex;justify-content:center;align-items:baseline;gap:15px;margin:8px 0}
+.offer-modal-price span{font-size:1.15rem;color:#8793ae;text-decoration:line-through}
+.offer-modal-price strong{font-family:var(--display);font-size:3.5rem;line-height:1.2;color:#8cecf4}
+.offer-modal-saving{display:inline-block;padding:8px 14px;border-radius:999px;background:rgba(76,220,190,.13);border:1px solid rgba(76,220,190,.34);color:#8cf0d0;font-size:.72rem;font-weight:900;letter-spacing:.1em}
+.offer-modal-note{margin:13px 0;color:#b6c3db;font-size:.78rem}
+.offer-modal-cta{width:100%;max-width:290px;margin:8px auto 13px}
+.offer-modal-event{font-size:.61rem;letter-spacing:.08em;color:#8595b3}
+.offer-toast{position:fixed;right:22px;bottom:22px;z-index:30;display:flex;align-items:center;gap:11px;padding:12px 15px;border:1px solid rgba(89,222,204,.38);border-radius:15px;background:rgba(12,23,43,.94);color:#f4f6ff;box-shadow:0 12px 35px rgba(0,0,0,.3);cursor:pointer;backdrop-filter:blur(12px)}
+.offer-toast>span:first-child{font-size:1.35rem;color:var(--cyan)}
+.offer-toast small,.offer-toast strong{display:block;text-align:left}
+.offer-toast small{font-size:.55rem;letter-spacing:.12em;color:#9eacc8;font-weight:900}
+.offer-toast strong{font-size:.82rem}
+.offer-toast>b{color:var(--cyan)}
+@keyframes offerPop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:500px){.offer-modal-card{padding:30px 20px 22px}.offer-modal-price strong{font-size:3rem}.offer-toast{right:12px;bottom:12px;padding:10px 12px}.jam-special-heading{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.offer-modal-card{animation:none}}
+
+
+/* Responsive layout refinements for laptops, tablets and phones */
+@media (min-width: 701px) and (max-width: 1200px) {
+  .hero {
+    min-height: 620px;
+    padding: 72px clamp(38px, 6vw, 76px) 82px;
+    gap: clamp(18px, 3vw, 42px);
+  }
+  .hero-art {
+    height: clamp(300px, 36vw, 410px);
+    min-height: 300px;
+  }
+  .orbit-one { width: min(34vw, 360px); }
+  .orbit-two { width: min(43vw, 450px); }
+  .section-wrap {
+    padding-left: clamp(38px, 6vw, 76px);
+    padding-right: clamp(38px, 6vw, 76px);
+  }
+  .booking-layout { gap: clamp(28px, 5vw, 64px); }
+}
+@media (min-width: 701px) and (max-height: 800px) {
+  .hero {
+    height: auto;
+    min-height: 590px;
+    padding-top: 54px;
+    padding-bottom: 76px;
+  }
+  h1 { font-size: clamp(3.7rem, 6.3vw, 6.2rem); }
+  .hero-description { margin-top: 18px; margin-bottom: 22px; }
+  .hero-meta { margin-top: 34px; }
+  .hero-art { height: 350px; min-height: 300px; }
+  .offer-modal { padding: 14px; }
+  .offer-modal-card {
+    max-height: calc(100vh - 28px);
+    max-height: calc(100dvh - 28px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 700px) {
+  html { scroll-padding-top: 76px; }
+  .hero, .section-wrap, .footer {
+    min-width: 0;
+  }
+  .hero { width: 100%; }
+  .experience-grid, .booking-layout { min-width: 0; }
+  .booking-card { width: 100%; min-width: 0; }
+  .offer-modal {
+    padding: max(10px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
+    overflow-y: auto;
+    align-items: center;
+  }
+  .offer-modal-card {
+    width: min(100%, 460px);
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+    padding: clamp(22px, 6vw, 30px) clamp(17px, 5vw, 24px) 20px;
+    border-radius: 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .offer-modal-close { top: 10px; right: 10px; }
+  .offer-modal-kicker { display: block; padding: 0 28px; font-size: clamp(.55rem, 2.5vw, .65rem); }
+  .offer-modal-star { margin-top: 7px; font-size: 1.6rem; }
+  .offer-modal-brand { font-size: .58rem; }
+  .offer-modal-card h2 {
+    font-size: clamp(2.45rem, 12vw, 3.5rem);
+    margin: 7px 0 11px;
+  }
+  .offer-modal-copy { font-size: .84rem; }
+  .offer-modal-price { gap: 11px; margin: 5px 0; }
+  .offer-modal-price span { font-size: 1rem; }
+  .offer-modal-price strong { font-size: clamp(2.65rem, 13vw, 3.25rem); }
+  .offer-modal-saving {
+    max-width: 100%;
+    white-space: normal;
+    font-size: clamp(.59rem, 2.7vw, .7rem);
+    padding: 7px 10px;
+  }
+  .offer-modal-cta { min-height: 48px; margin-top: 7px; }
+  .offer-modal-event {
+    max-width: 290px;
+    margin: 0 auto;
+    font-size: .58rem;
+    line-height: 1.55;
+  }
+  .offer-toast {
+    max-width: calc(100vw - 24px);
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 380px) {
+  .offer-modal-card { padding: 23px 15px 18px; }
+  .offer-modal-kicker { letter-spacing: .11em; }
+  .offer-modal-card h2 { font-size: 2.35rem; }
+  .offer-modal-price strong { font-size: 2.6rem; }
+  .offer-modal-event { font-size: .54rem; }
+  .offer-toast { padding: 9px 11px; gap: 8px; }
+  .offer-toast strong { font-size: .75rem; }
+}
+@media (max-height: 560px) and (max-width: 900px) {
+  .offer-modal {
+    align-items: flex-start;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .offer-modal-card {
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    padding-top: 18px;
+    padding-bottom: 15px;
+  }
+  .offer-modal-star { margin-top: 2px; }
+  .offer-modal-card h2 { margin: 4px 0 8px; }
+  .offer-modal-price strong { font-size: 2.5rem; }
+  .offer-modal-note { margin: 7px 0; }
+  .offer-modal-cta { margin-bottom: 7px; }
+}
