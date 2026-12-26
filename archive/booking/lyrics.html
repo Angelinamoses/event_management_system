@@ -4,40 +4,52 @@
   MOONLIGHT SESSION 3.0 — Official Jam Session Setlist
   Organized by Lunara Band
   =============================================================
-  Pure HTML5 + CSS3 (no JavaScript, no frameworks). Regions, in order:
+  This is a pure HTML5 + CSS3 page (no JavaScript, no frameworks).
+  It is a single scrolling page split into these regions, in order:
 
-    1. <head>        -> metadata, fonts, stylesheet
-    2. .stars-layer  -> decorative twinkling stars (fixed)
-    3. .snow         -> decorative soft snowfall, 3 depth layers (fixed)
-    4. .hero         -> moon, band name, event title
-    5. #setlist      -> all 21 songs as glass cards
-    6. .site-footer  -> closing thank-you
+    1. <head>        -> page metadata + font/stylesheet links
+    2. .stars-layer   -> decorative animated star background (fixed)
+    3. .hero          -> top banner: moon emoji, band name, event title
+    4. #first-half    -> song list, part 1 (27 songs)
+    5. .intermission  -> a visual "break" divider between the two halves
+    6. #second-half   -> song list, part 2 (20 songs)
+    7. .site-footer   -> closing thank-you message
 
-  Each card = track number, song title, movie / source, and a
-  button that opens a Google search for "<song> <movie> lyrics"
-  in a new tab. No lyrics are hosted on this page.
+  Every song is a "glassmorphism card" (semi-transparent, blurred
+  background) containing: a track number, song title, movie name,
+  and a button that opens a Google Search for "<song> <movie> lyrics"
+  in a new browser tab. No lyrics are hosted on this page itself.
   =============================================================
 -->
 <html lang="en">
 <head>
+  <!-- Basic document metadata -->
   <meta charset="UTF-8" />
-  <!-- viewport-fit=cover lets the page extend under the iPhone notch;
-       the CSS pads content with env(safe-area-inset-*) -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#050816" />
-  <title>Moonlight Session 3.0 | Lunara Band</title>
-  <meta name="description" content="Official jam session setlist for Moonlight Session 3.0 by Lunara Band. Tap any song to search its lyrics." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lunara Jam Night | Song Setlist &amp; Lyrics</title>
+  <meta name="description" content="The Lunara Jam Night song setlist. Tap any song to find its lyrics." />
 
-  <!-- Google Font: Poppins -->
+  <!-- Google Font: Poppins (weights we actually use across the page) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
+  <!-- Our one and only stylesheet -->
   <link rel="stylesheet" href="lyrics.css" />
 </head>
 <body>
 
-  <!-- Decorative twinkling stars (purely visual -> hidden from screen readers) -->
+  <!--
+    ===========================================================
+    DECORATIVE STAR FIELD
+    ===========================================================
+    A fixed, full-screen layer that sits behind everything else
+    (see z-index in CSS). Each <span class="star"> is one twinkling
+    dot; .star--big adds a couple of larger, slower-glowing stars
+    for depth. Positions/timings are randomized via inline styles
+    so the sky doesn't look mechanically repeated.
+    Purely decorative -> aria-hidden so screen readers skip it.
+  -->
   <div class="stars-layer" aria-hidden="true">
     <span class="star" style="top:8%; left:12%; animation-delay:0s;"></span>
     <span class="star" style="top:15%; left:82%; animation-delay:0.6s;"></span>
@@ -49,50 +61,107 @@
     <span class="star star--big" style="top:18%; left:70%; animation-delay:0.4s;"></span>
     <span class="star" style="top:50%; left:20%; animation-delay:1.5s;"></span>
     <span class="star" style="top:60%; left:75%; animation-delay:0.7s;"></span>
+    <span class="star" style="top:70%; left:15%; animation-delay:1.1s;"></span>
     <span class="star star--big" style="top:65%; left:50%; animation-delay:2.4s;"></span>
     <span class="star" style="top:80%; left:35%; animation-delay:0.2s;"></span>
+    <span class="star" style="top:85%; left:65%; animation-delay:1.9s;"></span>
+    <span class="star" style="top:90%; left:8%; animation-delay:1.3s;"></span>
+    <span class="star" style="top:95%; left:55%; animation-delay:0.5s;"></span>
     <span class="star" style="top:38%; left:55%; animation-delay:2.6s;"></span>
     <span class="star" style="top:25%; left:95%; animation-delay:0.8s;"></span>
   </div>
 
-  <!-- Soft snowfall: three layers (far / mid / near) drifting at different
-       speeds give a gentle sense of depth. Pure CSS, no JavaScript. -->
-  <div class="snow" aria-hidden="true">
-    <div class="snow__layer snow__layer--far"></div>
-    <div class="snow__layer snow__layer--mid"></div>
-    <div class="snow__layer snow__layer--near"></div>
-  </div>
-
-  <!-- HERO -->
+  <!--
+    ===========================================================
+    HERO SECTION
+    ===========================================================
+    The very first thing a visitor sees: floating moon emoji,
+    band wordmark, event name, subtitle, and a one-line
+    instruction telling people the buttons search Google.
+  -->
   <header class="hero">
+    <!-- Floating/glowing moon icon. Animation defined in CSS (@keyframes float). -->
     <div class="hero__moon" aria-hidden="true">🌙</div>
+
+    <!-- Band wordmark -->
     <p class="hero__brand">LUNARA</p>
-    <h1 class="hero__title">Moonlight Session 3.0</h1>
-    <p class="hero__subtitle">Official Jam Session Setlist</p>
+
+    <!-- Event name -->
+    <h1 class="hero__title">Lunara Jam Night</h1>
+
+    <!-- Event subtitle -->
+    <p class="hero__subtitle">Official Song Setlist</p>
+
+    <!-- Helper text explaining how the buttons work -->
     <p class="hero__hint">Tap any song to instantly search its lyrics on Google.</p>
   </header>
 
+  <!--
+    ===========================================================
+    MAIN CONTENT WRAPPER
+    ===========================================================
+    Holds both halves of the setlist plus the intermission.
+    Using <main> for semantic/accessibility correctness.
+  -->
   <main class="content">
 
-    <!-- SETLIST: responsive grid of glass cards -->
-    <section id="setlist" class="song-section" aria-labelledby="setlist-heading">
-      <h2 class="section-heading" id="setlist-heading">🎶 The Setlist</h2>
+    <!--
+      =========================================================
+      FIRST HALF
+      =========================================================
+      Section heading + a responsive grid (.song-grid) of
+      glassmorphism cards. Grid column count is controlled in
+      CSS via auto-fill/minmax, so it reflows automatically for
+      desktop / tablet / mobile without any JavaScript.
+    -->
+    <section id="first-half" class="song-section">
+      <h2 class="section-heading">🎵 First Half</h2>
 
       <div class="song-grid">
-<!-- ===== 21 song cards ===== -->
-      <!-- Song card #1: O Cheliya Na Priya Sakhiya -->
+<!-- ===== Auto-generated: 27 song cards for the First Half (updated final setlist) ===== -->
+      <!-- Song card #1: Aamani Paadave -->
       <article class="song-card">
         <div class="song-card__number" aria-hidden="true">01</div>
-        <h3 class="song-card__title">O Cheliya Na Priya Sakhiya</h3>
-        <p class="song-card__movie">Sakhi</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=O+Cheliya+Na+Priya+Sakhiya+Sakhi+lyrics" target="_blank" rel="noopener noreferrer">
+        <h3 class="song-card__title">Aamani Paadave</h3>
+        <p class="song-card__movie">Geethanjali</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Aamani+Paadave+Geethanjali+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
 
-      <!-- Song card #2: Na Cheli Roja -->
+      <!-- Song card #2: Evare -->
       <article class="song-card">
         <div class="song-card__number" aria-hidden="true">02</div>
+        <h3 class="song-card__title">Evare</h3>
+        <p class="song-card__movie">Premam</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Evare+Premam+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #3: O Cheliya -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">03</div>
+        <h3 class="song-card__title">O Cheliya</h3>
+        <p class="song-card__movie">Sakhi</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=O+Cheliya+Sakhi+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #4: Yemito Ivaala -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">04</div>
+        <h3 class="song-card__title">Yemito Ivaala</h3>
+        <p class="song-card__movie">Andala Rakshasi</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Yemito+Ivaala+Andala+Rakshasi+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #5: Na Cheli Roja -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">05</div>
         <h3 class="song-card__title">Na Cheli Roja</h3>
         <p class="song-card__movie">Roja</p>
         <a class="song-card__button" href="https://www.google.com/search?q=Na+Cheli+Roja+Roja+lyrics" target="_blank" rel="noopener noreferrer">
@@ -100,206 +169,478 @@
         </a>
       </article>
 
-      <!-- Song card #3: Challa Gaali Thaakuthunna -->
+      <!-- Song card #6: Rojaa Rojaa -->
       <article class="song-card">
-        <div class="song-card__number" aria-hidden="true">03</div>
-        <h3 class="song-card__title">Challa Gaali Thaakuthunna</h3>
-        <p class="song-card__movie">Yevade Subramanyam</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=Challa+Gaali+Thakuthunna+Yevade+Subramanyam+lyrics" target="_blank" rel="noopener noreferrer">
+        <div class="song-card__number" aria-hidden="true">06</div>
+        <h3 class="song-card__title">Rojaa Rojaa</h3>
+        <p class="song-card__movie">Premikula Roju</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Rojaa+Rojaa+Premikula+Roju+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
 
-      <!-- Song card #4: Orey Anjaneelu -->
+      <!-- Song card #7: Vennelave Vennelave -->
       <article class="song-card">
-        <div class="song-card__number" aria-hidden="true">04</div>
-        <h3 class="song-card__title">Orey Anjaneelu</h3>
-        <p class="song-card__movie">Amrutham</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=Orey+Anjaneelu+Amrutham+lyrics" target="_blank" rel="noopener noreferrer">
+        <div class="song-card__number" aria-hidden="true">07</div>
+        <h3 class="song-card__title">Vennelave Vennelave</h3>
+        <p class="song-card__movie">Merupu Kalalu</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Vennelave+Vennelave+Merupu+Kalalu+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
 
-      <!-- Song card #5: Monna Kanipinchaavu -->
+      <!-- Song card #8: Aakasam Yenatido -->
       <article class="song-card">
-        <div class="song-card__number" aria-hidden="true">05</div>
-        <h3 class="song-card__title">Monna Kanipinchaavu</h3>
+        <div class="song-card__number" aria-hidden="true">08</div>
+        <h3 class="song-card__title">Aakasam Yenatido</h3>
+        <p class="song-card__movie">Nireekshana</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Aakasam+Yenatido+Nireekshana+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #9: Urike Chilaka -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">09</div>
+        <h3 class="song-card__title">Urike Chilaka</h3>
+        <p class="song-card__movie">Bombay</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Urike+Chilaka+Bombay+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #10: Cheliya -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">10</div>
+        <h3 class="song-card__title">Cheliya</h3>
+        <p class="song-card__movie">Kushi</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Cheliya+Kushi+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #11: Ninnu Chudagaane -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">11</div>
+        <h3 class="song-card__title">Ninnu Chudagaane</h3>
+        <p class="song-card__movie">Attarintiki Daredi</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Ninnu+Chudagaane+Attarintiki+Daredi+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #12: Nenu Nenuga Lene -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">12</div>
+        <h3 class="song-card__title">Nenu Nenuga Lene</h3>
+        <p class="song-card__movie">Manmadhudu</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Nenu+Nenuga+Lene+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #13: Ye Manthramo -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">13</div>
+        <h3 class="song-card__title">Ye Manthramo</h3>
+        <p class="song-card__movie">Andala Rakshasi</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Ye+Manthramo+Andala+Rakshasi+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #14: Nenu Nuvvantu -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">14</div>
+        <h3 class="song-card__title">Nenu Nuvvantu</h3>
+        <p class="song-card__movie">Orange</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Nenu+Nuvvantu+Orange+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #15: Yadhane Koyyake -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">15</div>
+        <h3 class="song-card__title">Yadhane Koyyake</h3>
+        <p class="song-card__movie">Surya S/O Krishnan</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Yadhane+Koyyake+Surya+S%2FO+Krishnan+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #16: Kailove -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">16</div>
+        <h3 class="song-card__title">Kailove</h3>
+        <p class="song-card__movie">Sakhi</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Kailove+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #17: Aasa Pasam -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">17</div>
+        <h3 class="song-card__title">Aasa Pasam</h3>
+        <p class="song-card__movie">Care of Kancharapalem</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Aasa+Pasam+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #18: Nijamene Chebuthunna / Emo Emo / Samajavaragamana (Mashup) -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">18</div>
+        <h3 class="song-card__title">Nijamene Chebuthunna / Emo Emo / Samajavaragamana (Mashup)</h3>
+        <p class="song-card__movie">Ooru Peru Bhairavakona/ Rahu / Ala Vaikunthapurramuloo</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Nijamene+Chebuthunna+Emo+Emo+Samajavaragamana+mashup+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #19: Niluvaddham -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">19</div>
+        <h3 class="song-card__title">Niluvaddham</h3>
+        <p class="song-card__movie">Nuvvostanante Nenoddantana</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Niluvaddham+Nuvvostanante+Nenoddantana+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #20: Appudo Ippudo -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">20</div>
+        <h3 class="song-card__title">Appudo Ippudo</h3>
+        <p class="song-card__movie">Bommarillu</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Appudo+Ippudo+Bommarillu+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #21: Monna Kanipinchavu -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">21</div>
+        <h3 class="song-card__title">Monna Kanipinchavu</h3>
         <p class="song-card__movie">Surya S/O Krishnan</p>
         <a class="song-card__button" href="https://www.google.com/search?q=Monna+Kanipinchavu+Surya+S%2FO+Krishnan+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
 
-      <!-- Song card #6: Nelluri Nerajaana -->
+      <!-- Song card #22: Konte Chooputho -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">22</div>
+        <h3 class="song-card__title">Konte Chooputho</h3>
+        <p class="song-card__movie">Ananthapuram 1980</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Konte+Chooputho+Ananthapuram+1980+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #23: Haira Hairabba -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">23</div>
+        <h3 class="song-card__title">Haira Hairabba</h3>
+        <p class="song-card__movie">Jeans</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Haira+Hairabba+Jeans+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #24: Chudaddhantunna -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">24</div>
+        <h3 class="song-card__title">Chudaddhantunna</h3>
+        <p class="song-card__movie">Pokiri</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Chudaddhantunna+Pokiri+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #25: My Heart Is Beating -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">25</div>
+        <h3 class="song-card__title">My Heart Is Beating</h3>
+        <p class="song-card__movie">Jalsa</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=My+Heart+Is+Beating+Jalsa+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #26: Ammaye Sannaga -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">26</div>
+        <h3 class="song-card__title">Ammaye Sannaga</h3>
+        <p class="song-card__movie">Kushi</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Ammaye+Sannaga+Kushi+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #27: Orey Anjaneylu -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">27</div>
+        <h3 class="song-card__title">Orey Anjaneylu</h3>
+        <p class="song-card__movie">Amrutham</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Orey+Anjaneylu+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+<!-- ===== End of First Half cards ===== -->
+      </div>
+    </section>
+
+    <!--
+      =========================================================
+      INTERMISSION DIVIDER
+      =========================================================
+      A visual "breather" between the two halves. Styled
+      differently from the song cards (centered, no grid) to
+      read clearly as a break in the show, not another song.
+    -->
+    <section class="intermission" aria-label="Intermission">
+      <div class="intermission__icon" aria-hidden="true">☕</div>
+      <h2 class="intermission__title">Intermission</h2>
+      <p class="intermission__text">
+        Grab a drink and warm up with some hot snacks.<br />
+        Take a few photos.<br />
+        We'll be back with more music shortly.
+      </p>
+    </section>
+
+    <!--
+      =========================================================
+      SECOND HALF
+      =========================================================
+      Structurally identical to the First Half section above:
+      same heading style, same .song-grid, same card markup.
+      Keeping the markup identical is what makes the shared
+      CSS classes (.song-section, .song-grid, .song-card, etc.)
+      apply consistently to both halves.
+    -->
+    <section id="second-half" class="song-section">
+      <h2 class="section-heading">🎸 Second Half</h2>
+
+      <div class="song-grid">
+<!-- ===== Auto-generated: 20 song cards for the Second Half (updated final setlist) ===== -->
+      <!-- Song card #1: Gabbar Singh -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">01</div>
+        <h3 class="song-card__title">Gabbar Singh</h3>
+        <p class="song-card__movie">Gabbar Singh</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Gabbar+Singh+Gabbar+Singh+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #2: Eyy Bidda -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">02</div>
+        <h3 class="song-card__title">Eyy Bidda</h3>
+        <p class="song-card__movie">Pushpa</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Eyy+Bidda+Pushpa+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #3: Malleeswarive -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">03</div>
+        <h3 class="song-card__title">Malleeswarive</h3>
+        <p class="song-card__movie">Yuvasena</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Malleeswarive+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #4: Idhemitamma Maya -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">04</div>
+        <h3 class="song-card__title">Idhemitamma Maya</h3>
+        <p class="song-card__movie">Aayudham</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Idhemitamma+Maya+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #5: Why This Kolaveri Di -->
+      <article class="song-card">
+        <div class="song-card__number" aria-hidden="true">05</div>
+        <h3 class="song-card__title">Why This Kolaveri Di</h3>
+        <p class="song-card__movie">3</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Why+This+Kolaveri+Di+3+lyrics" target="_blank" rel="noopener noreferrer">
+          🔍 View Lyrics
+        </a>
+      </article>
+
+      <!-- Song card #6: Something Something -->
       <article class="song-card">
         <div class="song-card__number" aria-hidden="true">06</div>
-        <h3 class="song-card__title">Nelluri Nerajaana</h3>
-        <p class="song-card__movie">Oke Okkadu</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=Nelluri+Nerajana+Oke+Okkadu+lyrics" target="_blank" rel="noopener noreferrer">
+        <h3 class="song-card__title">Something Something</h3>
+        <p class="song-card__movie">Nuvvostanante Nenoddantana</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Something+Something+Nuvvostanante+Nenoddantana+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
 
-      <!-- Song card #7: Idhemitamma Maya Maya -->
+      <!-- Song card #7: Vaddura Sodara -->
       <article class="song-card">
         <div class="song-card__number" aria-hidden="true">07</div>
-        <h3 class="song-card__title">Idhemitamma Maya Maya</h3>
-        <p class="song-card__movie">Aayudham</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=Idhemitamma+Maya+Maya+Aayudham+lyrics" target="_blank" rel="noopener noreferrer">
+        <h3 class="song-card__title">Vaddura Sodara</h3>
+        <p class="song-card__movie">Unknown</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Vaddura+Sodara+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
 
-      <!-- Song card #8: Thillana Thillana -->
+      <!-- Song card #8: Aaya Sher -->
       <article class="song-card">
         <div class="song-card__number" aria-hidden="true">08</div>
-        <h3 class="song-card__title">Thillana Thillana</h3>
-        <p class="song-card__movie">Muthu</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=Thillana+Thillana+Muthu+lyrics" target="_blank" rel="noopener noreferrer">
+        <h3 class="song-card__title">Aaya Sher</h3>
+        <p class="song-card__movie">The Paradise</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Aaya+Sher+The+Paradise+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
 
-      <!-- Song card #9: Hello Guru Premakosame -->
+      <!-- Song card #9: Vaana Vaana Velluvaye -->
       <article class="song-card">
         <div class="song-card__number" aria-hidden="true">09</div>
-        <h3 class="song-card__title">Hello Guru Premakosame</h3>
-        <p class="song-card__movie">Hello Guru Prema Kosame</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=Hello+Guru+Prema+Kosame+lyrics" target="_blank" rel="noopener noreferrer">
+        <h3 class="song-card__title">Vaana Vaana Velluvaye</h3>
+        <p class="song-card__movie">Gang Leader</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Vaana+Vaana+Velluvaye+Gang+Leader+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
 
-      <!-- Song card #10: Radhima -->
+      <!-- Song card #10: Cheliya Cheliya -->
       <article class="song-card">
         <div class="song-card__number" aria-hidden="true">10</div>
-        <h3 class="song-card__title">Radhima</h3>
-        <p class="song-card__movie">Sai Abhyankkar · Independent Single</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=Radhima+Sai+Abhyankkar+lyrics" target="_blank" rel="noopener noreferrer">
+        <h3 class="song-card__title">Cheliya Cheliya</h3>
+        <p class="song-card__movie">Garshana</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Cheliya+Cheliya+Garshana+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
 
-      <!-- Song card #11: Noppi Noppi -->
+      <!-- Song card #11: DJ Tillu -->
       <article class="song-card">
         <div class="song-card__number" aria-hidden="true">11</div>
-        <h3 class="song-card__title">Noppi Noppi</h3>
-        <p class="song-card__movie">Pokiri</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=Noppi+Noppi+Pokiri+lyrics" target="_blank" rel="noopener noreferrer">
+        <h3 class="song-card__title">DJ Tillu</h3>
+        <p class="song-card__movie">DJ Tillu</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=DJ+Tillu+DJ+Tillu+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
 
-      <!-- Song card #12: Cheliya Cheliya Chejaari Vellake -->
+      <!-- Song card #12: Mass Maranam -->
       <article class="song-card">
         <div class="song-card__number" aria-hidden="true">12</div>
-        <h3 class="song-card__title">Cheliya Cheliya Chejaari Vellake</h3>
-        <p class="song-card__movie">Garshana</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=Cheliya+Cheliya+Chejaari+Vellake+Garshana+lyrics" target="_blank" rel="noopener noreferrer">
+        <h3 class="song-card__title">Mass Maranam</h3>
+        <p class="song-card__movie">Petta</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Mass+Maranam+Petta+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
 
-      <!-- Song card #13: Chusi Chudangaane -->
+      <!-- Song card #13: Adaragottu -->
       <article class="song-card">
         <div class="song-card__number" aria-hidden="true">13</div>
-        <h3 class="song-card__title">Chusi Chudangaane</h3>
-        <p class="song-card__movie">Chalo</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=Chusi+Chudangaane+Chalo+lyrics" target="_blank" rel="noopener noreferrer">
+        <h3 class="song-card__title">Adaragottu</h3>
+        <p class="song-card__movie">Krishna</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Adaragottu+Krishna+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
 
-      <!-- Song card #14: Yelluvochi Godhaaramma -->
+      <!-- Song card #14: Dhaari Suudu Dhummu -->
       <article class="song-card">
         <div class="song-card__number" aria-hidden="true">14</div>
-        <h3 class="song-card__title">Yelluvochi Godhaaramma</h3>
-        <p class="song-card__movie">Gaddalakonda Ganesh</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=Elluvochi+Godaramma+Gaddalakonda+Ganesh+lyrics" target="_blank" rel="noopener noreferrer">
+        <h3 class="song-card__title">Dhaari Suudu Dhummu</h3>
+        <p class="song-card__movie">Krishnarjuna Yuddham</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Dhaari+Suudu+Dhummu+Krishnarjuna+Yuddham+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
 
-      <!-- Song card #15: Vaddhura Sodhara -->
+      <!-- Song card #15: Namadhu Nammaddhu -->
       <article class="song-card">
         <div class="song-card__number" aria-hidden="true">15</div>
-        <h3 class="song-card__title">Vaddhura Sodhara</h3>
-        <p class="song-card__movie">Manmadhudu</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=Vaddura+Sodara+Manmadhudu+lyrics" target="_blank" rel="noopener noreferrer">
+        <h3 class="song-card__title">Namadhu Nammaddhu</h3>
+        <p class="song-card__movie">Johnny</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Namadhu+Nammaddhu+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
 
-      <!-- Song card #16: Gulaabi Rendu Kallu -->
+      <!-- Song card #16: Naa Raju Gaakulama -->
       <article class="song-card">
         <div class="song-card__number" aria-hidden="true">16</div>
-        <h3 class="song-card__title">Gulaabi Rendu Kallu</h3>
-        <p class="song-card__movie">Govindudu Andarivadele</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=Gulabi+Kallu+Rendu+Mullu+Govindudu+Andarivadele+lyrics" target="_blank" rel="noopener noreferrer">
+        <h3 class="song-card__title">Naa Raju Gaakulama</h3>
+        <p class="song-card__movie">Jhonny</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Naa+Raju+Gaakulama+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
 
-      <!-- Song card #17: Naaku Neeku Nokiya -->
+      <!-- Song card #17: Choopultho Gucchi -->
       <article class="song-card">
         <div class="song-card__number" aria-hidden="true">17</div>
-        <h3 class="song-card__title">Naaku Neeku Nokiya</h3>
-        <p class="song-card__movie">Telugu Song</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=Naaku+Neeku+Nokia+Telugu+song+lyrics" target="_blank" rel="noopener noreferrer">
+        <h3 class="song-card__title">Choopultho Gucchi</h3>
+        <p class="song-card__movie">Idiot</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Choopultho+Gucchi+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
 
-      <!-- Song card #18: Chupultho Gucchi Gucchi -->
+      <!-- Song card #18: Radhika -->
       <article class="song-card">
         <div class="song-card__number" aria-hidden="true">18</div>
-        <h3 class="song-card__title">Chupultho Gucchi Gucchi</h3>
-        <p class="song-card__movie">Idiot</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=Choopultho+Gucchi+Gucchi+Idiot+lyrics" target="_blank" rel="noopener noreferrer">
+        <h3 class="song-card__title">Radhika</h3>
+        <p class="song-card__movie">Tillu Square</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Radhika+Tillu+Square+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
 
-      <!-- Song card #19: Pulsar Bike -->
+      <!-- Song card #19: Jagada Jagadam -->
       <article class="song-card">
         <div class="song-card__number" aria-hidden="true">19</div>
-        <h3 class="song-card__title">Pulsar Bike</h3>
-        <p class="song-card__movie">Dhamaka</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=Pulsar+Bike+Dhamaka+lyrics" target="_blank" rel="noopener noreferrer">
+        <h3 class="song-card__title">Jagada Jagadam</h3>
+        <p class="song-card__movie">Geethanjali</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Jagada+Jagadam+Geethanjali+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
 
-      <!-- Song card #20: Raanu Bombai -->
+      <!-- Song card #20: Kurrallu -->
       <article class="song-card">
         <div class="song-card__number" aria-hidden="true">20</div>
-        <h3 class="song-card__title">Raanu Bombai</h3>
-        <p class="song-card__movie">Ramu Rathod · Independent Single</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=Ranu+Bombai+Ki+Ranu+Ramu+Rathod+lyrics" target="_blank" rel="noopener noreferrer">
+        <h3 class="song-card__title">Kurrallu</h3>
+        <p class="song-card__movie">Devadasu</p>
+        <a class="song-card__button" href="https://www.google.com/search?q=Kurrallu+Devadasu+lyrics" target="_blank" rel="noopener noreferrer">
           🔍 View Lyrics
         </a>
       </article>
-
-      <!-- Song card #21: Yeshanaagula -->
-      <article class="song-card">
-        <div class="song-card__number" aria-hidden="true">21</div>
-        <h3 class="song-card__title">Yeshanaagula</h3>
-        <p class="song-card__movie">The Paradise</p>
-        <a class="song-card__button" href="https://www.google.com/search?q=Yeshanagula+The+Paradise+lyrics" target="_blank" rel="noopener noreferrer">
-          🔍 View Lyrics
-        </a>
-      </article>
-<!-- ===== End of song cards ===== -->
+<!-- ===== End of Second Half cards ===== -->
       </div>
     </section>
 
   </main>
 
-  <!-- FOOTER -->
+  <!--
+    ===========================================================
+    FOOTER
+    ===========================================================
+    Simple closing message thanking the audience.
+  -->
   <footer class="site-footer">
     <div class="site-footer__icon" aria-hidden="true">❤️</div>
-    <p class="site-footer__text">Thank you for making Moonlight Session 3.0 unforgettable.</p>
+    <p class="site-footer__text">Get ready to sing along at Lunara Jam Night.</p>
     <p class="site-footer__credit">Made with love by Lunara.</p>
+    <a class="lyrics-back-link" href="../registration/">Back to Jam Night tickets ↗</a>
   </footer>
 
 </body>
